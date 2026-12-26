@@ -5,6 +5,7 @@ import { Button, Checkbox } from "@heroui/react";
 import { Clock, Pencil, Trash2 } from "lucide-react";
 import { formatTime } from "@/lib/daily";
 
+// Without onEdit and onDelete, as on the Overview page, it has only the tick box
 export default function DailyItem({ task, onTick, onEdit, onDelete }) {
   const { id, title, note, time, isDone, isSaving } = task;
   const boxRef = useRef(null);
@@ -50,26 +51,28 @@ export default function DailyItem({ task, onTick, onEdit, onDelete }) {
         {note && <p className="mt-1 text-sm whitespace-pre-line wrap-anywhere text-muted">{note}</p>}
       </div>
 
-      <div className="flex">
-        <Button
-          isIconOnly
-          size="sm"
-          variant="ghost"
-          aria-label={`Edit ${title}`}
-          onPress={() => onEdit(task)}
-        >
-          <Pencil aria-hidden="true" className="size-4" />
-        </Button>
-        <Button
-          isIconOnly
-          size="sm"
-          variant="ghost"
-          aria-label={`Delete ${title}`}
-          onPress={() => onDelete(task)}
-        >
-          <Trash2 aria-hidden="true" className="size-4" />
-        </Button>
-      </div>
+      {onEdit && (
+        <div className="flex">
+          <Button
+            isIconOnly
+            size="sm"
+            variant="ghost"
+            aria-label={`Edit ${title}`}
+            onPress={() => onEdit(task)}
+          >
+            <Pencil aria-hidden="true" className="size-4" />
+          </Button>
+          <Button
+            isIconOnly
+            size="sm"
+            variant="ghost"
+            aria-label={`Delete ${title}`}
+            onPress={() => onDelete(task)}
+          >
+            <Trash2 aria-hidden="true" className="size-4" />
+          </Button>
+        </div>
+      )}
     </li>
   );
 }

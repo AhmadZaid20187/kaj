@@ -1,22 +1,20 @@
 "use client";
 
-import { startTransition, useOptimistic, useState } from "react";
-import { Button, Modal, ProgressBar, toast } from "@heroui/react";
+import { useState } from "react";
+import { Button, Modal } from "@heroui/react";
 import { Plus } from "lucide-react";
-import { deleteDailyTask, setDailyTaskDone } from "@/actions/daily";
+import { deleteDailyTask } from "@/actions/daily";
 import DailyForm from "@/components/daily/DailyForm";
 import DailyItem from "@/components/daily/DailyItem";
+import DailyProgress from "@/components/daily/DailyProgress";
+import useDailyTicks from "@/components/daily/useDailyTicks";
 import ConfirmDelete from "@/components/ui/ConfirmDelete";
 import EmptyState from "@/components/ui/EmptyState";
-import { formatDate, formatShortDate } from "@/lib/dates";
+import { formatDate } from "@/lib/dates";
 
 // date is the day the tasks are shown for ("YYYY-MM-DD")
 export default function DailyManager({ tasks, date }) {
-  // While a tick is saving, the list and the count show the new state. After that
-  // React goes back to the saved tasks, so a tick that failed is undone by itself.
-  const [shownTasks, showTick] = useOptimistic(tasks, (current, { id, isDone }) =>
-    current.map((task) => (task.id === id ? { ...task, isDone, isSaving: true } : task)),
-  );
+  const [shownTasks, handleTick] = useDailyTicks(tasks, date);
   const doneCount = shownTasks.filter(({ isDone }) => isDone).length;
 
   // As in ProjectsManager: the content stays while a modal closes
@@ -24,23 +22,6 @@ export default function DailyManager({ tasks, date }) {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [toDelete, setToDelete] = useState(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-
-  function handleTick(id, isDone) {
-    startTransition(async () => {
-      showTick({ id, isDone });
-      try {
-        const result = await setDailyTaskDone({ id, date, isDone });
-        if (result?.error) {
-          toast.danger(result.error);
-          return;
-        }
-        // With the day, because after midnight the page moves on to the new one
-        toast.success(`${isDone ? "Done" : "Not done"} for ${formatShortDate(date)}.`);
-      } catch {
-        toast.danger("Couldn't reach Kaj. Check your internet and try again.");
-      }
-    });
-  }
 
   function openForm(task) {
     setToEdit(task);
@@ -60,7 +41,7 @@ export default function DailyManager({ tasks, date }) {
       </Button>
 
       <section aria-labelledby="day-heading" className="mt-8">
-        <h2 id="day-heading" className="text-lg font-semibold">
+        <h2 id="day-heading" className="mb-1 text-lg font-semibold">
           {formatDate(date)}
         </h2>
 
@@ -68,22 +49,7 @@ export default function DailyManager({ tasks, date }) {
           <EmptyState title="No daily tasks yet" text="Add something you want to do every day." />
         ) : (
           <>
-            <p className="mt-1 text-sm text-muted">
-              {doneCount} of {tasks.length} done
-            </p>
-            <ProgressBar
-              aria-label="Daily tasks done"
-              value={doneCount}
-              maxValue={tasks.length}
-              valueLabel={`${doneCount} of ${tasks.length}`}
-              color={doneCount === tasks.length ? "success" : "accent"}
-              size="sm"
-              className="mt-2"
-            >
-              <ProgressBar.Track>
-                <ProgressBar.Fill />
-              </ProgressBar.Track>
-            </ProgressBar>
+            <DailyProgress doneCount={doneCount} count={tasks.length} />
 
             <ul className="mt-4 flex flex-col gap-3">
               {shownTasks.map((task) => (

@@ -12,8 +12,8 @@ and see how far you are.
 - **Projects:** new accounts start with 4, and you can add your own with an icon and color.
 - **Plans:** a goal reached by finishing tasks, or by adding up a number such as km or pages. Each plan
   shows if you are on track or behind, with a chart of the planned and the real progress.
-- **Overview:** what is due today and what is late, a chart of the tasks finished in the last 14 days,
-  and your active plans.
+- **Overview:** your daily tasks with the ones you missed in the last 7 days, what is due today and what
+  is late, a chart of the tasks finished in the last 14 days, and your active plans.
 - **Account:** sign up and log in with email and password or with Google, connect Google later, change
   your name and password, or delete your account with all its data.
 - Works on phones, tablets and computers, and has loading, empty and error states.

@@ -1,5 +1,6 @@
 import "server-only";
 import { getDailyLogsCollection, getDailyTasksCollection } from "@/lib/daily-db";
+import { addDays, getDhakaToday } from "@/lib/dates";
 import { requireUser } from "@/lib/session";
 
 // Earliest time first, and tasks without a time last
@@ -8,6 +9,11 @@ function compareTimes(a, b) {
   if (!a.time) return 1;
   if (!b.time) return -1;
   return a.time < b.time ? -1 : 1;
+}
+
+// Plain values only, so they can be passed to client components
+function toPlainTask({ _id, title, note, time }, isDone) {
+  return { id: _id.toString(), title, note, time, isDone };
 }
 
 // The signed-in user's daily tasks that had started by this day ("YYYY-MM-DD"),
@@ -25,9 +31,47 @@ export async function getDailyTasks(date) {
   ]);
   const doneIds = new Set(logRows.map(({ dailyTaskId }) => dailyTaskId.toString()));
 
-  // Plain values only, so they can be passed to client components
-  return taskRows.sort(compareTimes).map(({ _id, title, note, time }) => {
-    const id = _id.toString();
-    return { id, title, note, time, isDone: doneIds.has(id) };
-  });
+  return taskRows
+    .sort(compareTimes)
+    .map((task) => toPlainTask(task, doneIds.has(task._id.toString())));
+}
+
+const MISSED_DAYS = 7; // how many days before today are checked
+
+// For the overview page: how many daily tasks are done today, and the ones that
+// weren't done on the days before. Days that missed nothing are left out.
+export async function getDailyOverview() {
+  const { id: userId } = await requireUser();
+  const today = getDhakaToday();
+  const [tasks, logs] = await Promise.all([getDailyTasksCollection(), getDailyLogsCollection()]);
+
+  const [taskRows, logRows] = await Promise.all([
+    tasks
+      .find({ userId, startDate: { $lte: today } })
+      .sort({ createdAt: 1, _id: 1 })
+      .toArray(),
+    logs.find({ userId, date: { $gte: addDays(today, -MISSED_DAYS), $lte: today } }).toArray(),
+  ]);
+  taskRows.sort(compareTimes);
+
+  const doneKeys = new Set(logRows.map(({ date, dailyTaskId }) => `${date} ${dailyTaskId}`));
+  const isDone = (task, date) => doneKeys.has(`${date} ${task._id}`);
+
+  // Yesterday first
+  const pastDays = Array.from({ length: MISSED_DAYS }, (_, index) => addDays(today, -1 - index));
+  const missedDays = pastDays
+    .map((date) => ({
+      date,
+      tasks: taskRows
+        .filter((task) => task.startDate <= date && !isDone(task, date))
+        .map((task) => toPlainTask(task, false)),
+    }))
+    .filter((day) => day.tasks.length > 0);
+
+  return {
+    yesterday: pastDays[0],
+    count: taskRows.length,
+    doneCount: taskRows.filter((task) => isDone(task, today)).length,
+    missedDays,
+  };
 }

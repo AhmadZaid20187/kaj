@@ -1,9 +1,11 @@
 import Link from "next/link";
+import DailySummary from "@/components/daily/DailySummary";
 import FinishedChart from "@/components/overview/FinishedChart";
 import SummaryCards from "@/components/overview/SummaryCards";
 import PlanCard from "@/components/plans/PlanCard";
 import TaskItem from "@/components/tasks/TaskItem";
 import { requireUser } from "@/lib/session";
+import { getDailyOverview } from "@/queries/daily";
 import { getOverview } from "@/queries/overview";
 
 export const metadata = { title: "Overview" };
@@ -44,7 +46,7 @@ function EmptyBox({ text, link }) {
 
 export default async function OverviewPage() {
   const user = await requireUser();
-  const overview = await getOverview();
+  const [overview, daily] = await Promise.all([getOverview(), getDailyOverview()]);
   const { today, hasTasks, hasPlans, lateCount, todayCount, dueTasks, days, activePlans } = overview;
   const dueCount = lateCount + todayCount;
 
@@ -54,6 +56,17 @@ export default async function OverviewPage() {
       <p className="mt-1 text-muted">Your tasks and plans at a glance.</p>
 
       <SummaryCards {...overview} />
+
+      <Section title="Daily tasks" link={{ href: "/dashboard/daily", text: "Open Daily" }}>
+        {daily.count > 0 ? (
+          <DailySummary {...daily} />
+        ) : (
+          <EmptyBox
+            text="You have no daily tasks yet."
+            link={{ href: "/dashboard/daily", text: "Add your first daily task" }}
+          />
+        )}
+      </Section>
 
       {/* The Tasks page starts with the late tasks and then today's */}
       <Section
