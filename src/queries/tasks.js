@@ -2,7 +2,7 @@ import "server-only";
 import { ObjectId } from "mongodb";
 import { addDays, getDhakaToday } from "@/lib/dates";
 import { requireUser } from "@/lib/session";
-import { DONE_STEP, NO_FILTERS, NO_PROJECT } from "@/lib/task-filters";
+import { NO_PROJECT } from "@/lib/task-filters";
 import { TASK_PRIORITIES } from "@/lib/tasks";
 import { getTasksCollection } from "@/lib/tasks-db";
 
@@ -58,12 +58,11 @@ function getConditions({ q, priority, project, due }) {
 }
 
 // The signed-in user's open tasks, latest done tasks, and how many are done in all.
-// With a planId, only the tasks of that plan. filters come from parseFilters().
-export async function getTasks({ planId, filters = NO_FILTERS, doneLimit = DONE_STEP } = {}) {
+// filters come from parseFilters().
+export async function getTasks({ filters, doneLimit }) {
   const { id: userId } = await requireUser();
   const collection = await getTasksCollection();
-  const allTasks = planId ? { userId, planId: new ObjectId(planId) } : { userId };
-  const where = { ...allTasks, ...getConditions(filters) };
+  const where = { userId, ...getConditions(filters) };
 
   // A done task is never late
   const isShown = (status) =>
@@ -82,7 +81,7 @@ export async function getTasks({ planId, filters = NO_FILTERS, doneLimit = DONE_
       .limit(doneLimit)
       .toArray(),
     collection.countDocuments(doneWhere),
-    collection.findOne(allTasks, { projection: { _id: 1 } }),
+    collection.findOne({ userId }, { projection: { _id: 1 } }),
   ]);
 
   return {
@@ -91,4 +90,15 @@ export async function getTasks({ planId, filters = NO_FILTERS, doneLimit = DONE_
     doneCount,
     hasTasks: anyTask !== null, // without the filters
   };
+}
+
+// All tasks of one of the user's plans, in the order they were added
+export async function getPlanTasks(planId) {
+  const { id: userId } = await requireUser();
+  const collection = await getTasksCollection();
+  const tasks = await collection
+    .find({ userId, planId: new ObjectId(planId) })
+    .sort({ createdAt: 1, _id: 1 })
+    .toArray();
+  return tasks.map(toPlainTask);
 }

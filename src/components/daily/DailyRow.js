@@ -15,7 +15,7 @@ export default function DailyRow({ task, hasTimeColumn, onTick, onEdit, onDelete
   const { id, title, note, time, isDone, isSaving } = task;
 
   return (
-    <li className="daily-row flex min-h-11 rounded-lg hover:bg-foreground/5">
+    <li className="hover-row flex min-h-11 rounded-lg hover:bg-foreground/5">
       {hasTimeColumn && (
         <>
           <p className="w-24 shrink-0 pe-3 pt-2.5 text-end text-base text-muted tabular-nums">
@@ -45,7 +45,7 @@ export default function DailyRow({ task, hasTimeColumn, onTick, onEdit, onDelete
       </div>
 
       {onEdit && (
-        <div className="daily-actions flex h-11 shrink-0 items-center">
+        <div className="hover-actions flex h-11 shrink-0 items-center">
           <Button
             isIconOnly
             size="sm"

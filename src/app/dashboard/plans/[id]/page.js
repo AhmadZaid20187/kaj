@@ -3,15 +3,14 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import PlanEntries from "@/components/plans/PlanEntries";
 import PlanProgress from "@/components/plans/PlanProgress";
+import PlanTasks from "@/components/plans/PlanTasks";
 import ProgressChart from "@/components/plans/ProgressChart";
-import TasksManager from "@/components/tasks/TasksManager";
 import { formatDate, getDhakaToday } from "@/lib/dates";
 import { getLanguage, getT } from "@/lib/language";
 import { requireUser } from "@/lib/session";
-import { DONE_MAX } from "@/lib/task-filters";
 import { getPlan, getTaskPlans } from "@/queries/plans";
 import { getProjects } from "@/queries/projects";
-import { getTasks } from "@/queries/tasks";
+import { getPlanTasks } from "@/queries/tasks";
 
 export async function generateMetadata({ params }) {
   const t = await getT();
@@ -19,16 +18,14 @@ export async function generateMetadata({ params }) {
   return { title: plan?.title ?? t("Plan not found") };
 }
 
-// The same task list and form as on the Tasks page, with all of this plan's tasks and
-// no filters
-async function PlanTasks({ planId, today }) {
+async function PlanChecklist({ planId, today }) {
   const [tasks, projects, plans] = await Promise.all([
-    getTasks({ planId, doneLimit: DONE_MAX }),
+    getPlanTasks(planId),
     getProjects(),
     getTaskPlans(),
   ]);
   return (
-    <TasksManager {...tasks} projects={projects} plans={plans} newTaskPlanId={planId} today={today} />
+    <PlanTasks planId={planId} tasks={tasks} projects={projects} plans={plans} today={today} />
   );
 }
 
@@ -64,7 +61,7 @@ export default async function PlanPage({ params }) {
       <ProgressChart points={plan.points} startDate={plan.startDate} />
 
       {plan.kind === "tasks" ? (
-        <PlanTasks planId={plan.id} today={today} />
+        <PlanChecklist planId={plan.id} today={today} />
       ) : (
         <PlanEntries plan={plan} today={today} />
       )}

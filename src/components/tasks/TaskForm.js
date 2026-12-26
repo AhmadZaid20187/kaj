@@ -17,15 +17,14 @@ import {
 const NO_PROJECT = "none";
 const NO_PLAN = "none";
 
-// The inside of the add/edit modal. With a task it edits, without it adds. A new
-// task starts with newTaskPlanId, if there is one.
-export default function TaskForm({ task, projects, plans, newTaskPlanId, onClose }) {
+// The inside of the add/edit modal. With a task it edits, without it adds.
+export default function TaskForm({ task, projects, plans, onClose }) {
   const { t } = useLanguage();
   const [title, setTitle] = useState(task?.title ?? "");
   const [status, setStatus] = useState(task?.status ?? "todo");
   const [priority, setPriority] = useState(task?.priority ?? "medium");
   const [projectId, setProjectId] = useState(task?.project?.id ?? NO_PROJECT);
-  const [planId, setPlanId] = useState((task ? task.plan?.id : newTaskPlanId) ?? NO_PLAN);
+  const [planId, setPlanId] = useState(task?.plan?.id ?? NO_PLAN);
   const [dueDate, setDueDate] = useState(task?.dueDate ?? "");
   const [note, setNote] = useState(task?.note ?? "");
   const [error, setError] = useState("");

@@ -265,6 +265,10 @@ const bn = {
   "Plan deleted.": "পরিকল্পনা মুছে গেছে।",
 
   // Page of one plan
+  "Tasks, {done} of {count} done": "কাজ, {count}টির মধ্যে {done}টি হয়েছে",
+  "Write a task and press Enter": "কাজ লিখে Enter চাপুন",
+  "Not saved": "সেভ হয়নি",
+  "Try again: {title}": "আবার চেষ্টা করুন: {title}",
   "Loading plan": "পরিকল্পনা আসছে",
   "All plans": "সব পরিকল্পনা",
   "Plan not found": "পরিকল্পনা পাওয়া যায়নি",

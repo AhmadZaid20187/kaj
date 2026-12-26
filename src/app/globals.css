@@ -57,7 +57,7 @@ html {
   scroll-padding-block: 5rem;
 }
 
-/* The line through a done daily task. It is a background, so it can be drawn from
+/* The line through a done task in a checklist. It is a background, so it can be drawn from
    start to end, and it goes on over the next lines when the title wraps. */
 .strike {
   background: linear-gradient(currentcolor, currentcolor) 0 50% / 0 1px no-repeat;
@@ -73,10 +73,10 @@ html {
   }
 }
 
-/* Edit and delete of a daily task: with only a mouse they show when the row is
+/* Edit and delete of a row in a checklist: with only a mouse they show when the row is
    pointed at or has the keyboard focus. With a touch screen they always show. */
 @media (hover: hover) and (not (any-pointer: coarse)) {
-  .daily-row:not(:hover, :focus-within) .daily-actions {
+  .hover-row:not(:hover, :focus-within) .hover-actions {
     opacity: 0;
   }
 }

@@ -13,17 +13,16 @@ import TaskItem from "@/components/tasks/TaskItem";
 import ConfirmDelete from "@/components/ui/ConfirmDelete";
 import EmptyState from "@/components/ui/EmptyState";
 import { formatNumber } from "@/lib/i18n";
-import { DONE_MAX, DONE_STEP, NO_FILTERS, toQueryString } from "@/lib/task-filters";
+import { DONE_MAX, DONE_STEP, toQueryString } from "@/lib/task-filters";
 
 function getUrl(filters, doneLimit) {
   const query = toQueryString(filters, doneLimit);
   return query ? `/dashboard/tasks?${query}` : "/dashboard/tasks";
 }
 
-// Used by the Tasks page, which sets filters and doneLimit, and by a plan's page,
-// which sets newTaskPlanId and has no filters
+// The lists of the Tasks page. filters and doneLimit come from the page address.
 export default function TasksManager({
-  openTasks, doneTasks, doneCount, hasTasks, filters, doneLimit, projects, plans, newTaskPlanId, today,
+  openTasks, doneTasks, doneCount, hasTasks, filters, doneLimit, projects, plans, today,
 }) {
   const { language, t } = useLanguage();
   const router = useRouter();
@@ -38,14 +37,14 @@ export default function TasksManager({
   const projectById = new Map(projects.map((project) => [project.id, project]));
   const planById = new Map(plans.map((plan) => [plan.id, plan]));
 
-  const hasFilters = toQueryString(filters ?? NO_FILTERS) !== "";
+  const hasFilters = toQueryString(filters) !== "";
   // With filters, a list without results is left out
   const sections = [
     { id: "open", title: t("Open"), count: openTasks.length, tasks: openTasks, empty: t("No open tasks.") },
     { id: "done", title: t("Done"), count: doneCount, tasks: doneTasks, empty: t("No done tasks yet.") },
   ].filter(({ count }) => count > 0 || !hasFilters);
 
-  const canShowMore = filters && doneCount > doneTasks.length && doneLimit < DONE_MAX;
+  const canShowMore = doneCount > doneTasks.length && doneLimit < DONE_MAX;
   const moreUrl = canShowMore && getUrl(filters, Math.min(doneLimit + DONE_STEP, DONE_MAX));
 
   // In a transition, so the old list stays (a little lighter) until the new one is here
@@ -70,7 +69,7 @@ export default function TasksManager({
         {t("Add task")}
       </Button>
 
-      {filters && hasTasks && (
+      {hasTasks && (
         <TaskFilters
           filters={filters}
           projects={projects}
@@ -148,7 +147,6 @@ export default function TasksManager({
               task={toEdit}
               projects={projects}
               plans={plans}
-              newTaskPlanId={newTaskPlanId}
               onClose={() => setIsFormOpen(false)}
             />
           </Modal.Dialog>
