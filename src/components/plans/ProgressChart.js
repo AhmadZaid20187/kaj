@@ -7,8 +7,8 @@ import { formatDate, formatShortDate } from "@/lib/dates";
 
 // Different line styles too, so the lines can be told apart without the colors
 const SERIES = [
-  { key: "achieved", name: "Achieved", color: "#0369e0" },
-  { key: "planned", name: "Planned", color: "#62626b", dash: "6 4" },
+  { key: "achieved", name: "Achieved", color: "var(--accent)" },
+  { key: "planned", name: "Planned", color: "var(--muted)", dash: "6 4" },
 ];
 
 const TICK = { fill: "var(--muted)", fontSize: 12 };
@@ -33,7 +33,7 @@ function PointTooltip({ active, payload, startDate }) {
   if (!active || !payload?.length) return null;
   const point = payload[0].payload;
   return (
-    <div className="w-max rounded-xl bg-overlay px-3 py-2 text-sm shadow-lg">
+    <div className="w-max rounded-xl border bg-overlay px-3 py-2 text-sm">
       <p className="mb-1 text-muted">{getPointName(point, startDate)}</p>
       {SERIES.map(({ key, name, color, dash }) => (
         <p key={key} className="flex items-center gap-2">

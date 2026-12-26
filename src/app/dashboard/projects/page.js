@@ -10,7 +10,7 @@ export default async function ProjectsPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Projects</h1>
+      <h1 className="font-title text-2xl">Projects</h1>
       <p className="mt-1 text-muted">Groups for your tasks.</p>
       <ProjectsManager projects={projects} />
     </>

@@ -11,7 +11,7 @@ function DayTooltip({ active, payload }) {
   if (!active || !payload?.length) return null;
   const { date, count } = payload[0].payload;
   return (
-    <div className="w-max rounded-xl bg-overlay px-3 py-2 text-sm shadow-lg">
+    <div className="w-max rounded-xl border bg-overlay px-3 py-2 text-sm">
       <p className="text-muted">{formatDate(date)}</p>
       <p className="font-medium">{formatCount(count)}</p>
     </div>
@@ -54,8 +54,8 @@ export default function FinishedChart({ days }) {
               axisLine={false}
               width="auto"
             />
-            <Tooltip content={<DayTooltip />} cursor={{ fill: "var(--muted)", fillOpacity: 0.1 }} />
-            <Bar dataKey="count" fill="#0369e0" radius={[4, 4, 0, 0]} maxBarSize={16} />
+            <Tooltip content={<DayTooltip />} cursor={{ fill: "var(--muted)", fillOpacity: 0.1, stroke: "none" }} />
+            <Bar dataKey="count" fill="var(--accent)" radius={[4, 4, 0, 0]} maxBarSize={16} />
           </BarChart>
         </ResponsiveContainer>
       </div>

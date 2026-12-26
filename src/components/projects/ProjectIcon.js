@@ -27,7 +27,11 @@ export default function ProjectIcon({ icon, color }) {
   return (
     <span
       className="flex size-10 shrink-0 items-center justify-center rounded-xl"
-      style={{ color: hex, backgroundColor: `color-mix(in oklab, ${hex} 14%, transparent)` }}
+      style={{
+        // Lighter than the saved color, so it can be read on the dark page
+        color: `color-mix(in oklab, ${hex} 60%, white)`,
+        backgroundColor: `color-mix(in oklab, ${hex} 18%, transparent)`,
+      }}
     >
       <Picture aria-hidden="true" className="size-5" />
     </span>

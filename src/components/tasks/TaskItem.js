@@ -56,7 +56,7 @@ export default function TaskItem({ task, today, onEdit, onDelete }) {
       >
         {/* The padding makes the box easy to tap */}
         <Checkbox.Content className="p-2.5">
-          <Checkbox.Control className={`size-5 ${isTicked ? "" : "border-[1.5px] border-muted"}`}>
+          <Checkbox.Control className={`size-5 ${isTicked ? "" : "border-[1.5px] border-(--control-border)"}`}>
             <Checkbox.Indicator />
           </Checkbox.Control>
         </Checkbox.Content>

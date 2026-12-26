@@ -52,7 +52,7 @@ export default async function OverviewPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">Hello, {user.name}</h1>
+      <h1 className="font-title text-2xl wrap-anywhere">Hello, {user.name}</h1>
       <p className="mt-1 text-muted">Your tasks and plans at a glance.</p>
 
       <SummaryCards {...overview} />

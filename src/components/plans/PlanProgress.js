@@ -6,12 +6,12 @@ import { formatDone } from "@/lib/plans";
 
 // One for each status from getProgress() in src/lib/plan-progress.js
 const STATUSES = {
-  achieved: { label: "Achieved", icon: Trophy, textClass: "text-green-700" },
+  achieved: { label: "Achieved", icon: Trophy, textClass: "text-green-400" },
   notStarted: { label: "Not started", icon: CalendarClock, textClass: "text-muted" },
-  ended: { label: "Ended", icon: CalendarX, textClass: "text-red-700" },
+  ended: { label: "Ended", icon: CalendarX, textClass: "text-red-400" },
   noTasks: { label: "Add tasks to this plan", icon: ListPlus, textClass: "text-muted" },
-  behind: { label: "Behind", icon: TriangleAlert, textClass: "text-amber-700" },
-  onTrack: { label: "On track", icon: CircleCheck, textClass: "text-green-700" },
+  behind: { label: "Behind", icon: TriangleAlert, textClass: "text-amber-400" },
+  onTrack: { label: "On track", icon: CircleCheck, textClass: "text-green-400" },
 };
 
 // "7 of 12 books", the percent, the bar and the status in words

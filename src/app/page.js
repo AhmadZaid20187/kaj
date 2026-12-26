@@ -79,7 +79,7 @@ export default function HomePage() {
       </header>
 
       <section className="py-14 text-center sm:py-20">
-        <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+        <h1 className="font-title text-4xl text-balance sm:text-5xl">
           Finish your tasks. Reach your goals.
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-lg text-pretty text-muted">

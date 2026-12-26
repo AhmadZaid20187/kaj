@@ -12,7 +12,7 @@ export default async function DailyPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Daily</h1>
+      <h1 className="font-title text-2xl">Daily</h1>
       <p className="mt-1 text-muted">What you do every day.</p>
       <DailyManager tasks={tasks} date={date} />
     </>

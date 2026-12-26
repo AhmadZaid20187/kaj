@@ -1,11 +1,6 @@
-import { Geist } from "next/font/google";
+import { fontVariables } from "@/app/fonts";
 import Toaster from "@/components/ui/Toaster";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
 
 // The live address, from the same variable as Better Auth. On Vercel it must be
 // there when the app is built.
@@ -21,10 +16,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} h-full antialiased`}
-    >
+    <html lang="en" className={`dark ${fontVariables} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         {children}
         <Toaster />

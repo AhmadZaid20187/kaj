@@ -20,7 +20,7 @@ export default async function SettingsPage({ searchParams }) {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+      <h1 className="font-title text-2xl">Settings</h1>
       <p className="mt-1 text-muted">Your name, password and account.</p>
       <div className="mt-6 flex max-w-xl flex-col gap-4">
         <Panel title="Profile" description={<span className="wrap-anywhere">{email}</span>}>

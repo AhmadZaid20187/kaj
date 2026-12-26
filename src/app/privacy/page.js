@@ -32,7 +32,7 @@ export default function PrivacyPage() {
         <Logo />
       </Link>
 
-      <h1 className="mt-10 text-3xl font-semibold tracking-tight">Privacy</h1>
+      <h1 className="font-title mt-10 text-3xl">Privacy</h1>
       <p className="mt-2 text-muted">Last updated {UPDATED}</p>
 
       <div className="mt-8 flex flex-col gap-8 leading-relaxed">

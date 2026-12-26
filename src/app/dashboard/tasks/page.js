@@ -20,7 +20,7 @@ export default async function TasksPage({ searchParams }) {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Tasks</h1>
+      <h1 className="font-title text-2xl">Tasks</h1>
       <p className="mt-1 text-muted">Everything you need to do.</p>
       <TasksManager
         {...tasks}

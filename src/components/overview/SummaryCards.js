@@ -4,7 +4,7 @@ function SummaryCard({ title, value, text, href, isRed = false }) {
   return (
     <Link
       href={href}
-      className="min-w-0 rounded-2xl bg-surface p-3 transition-shadow hover:shadow-md sm:p-4"
+      className="min-w-0 rounded-2xl bg-surface p-3 transition-colors hover:bg-surface-secondary sm:p-4"
     >
       <h2 className="text-sm text-muted">{title}</h2>
       <p

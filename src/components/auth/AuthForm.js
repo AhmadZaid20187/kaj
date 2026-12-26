@@ -84,7 +84,7 @@ export default function AuthForm({ mode, hasGoogle, googleError = "" }) {
   return (
     <Card className="w-full max-w-sm p-6">
       <Card.Header>
-        <h1 className="text-xl font-semibold">{text.title}</h1>
+        <h1 className="font-title text-xl">{text.title}</h1>
         <Card.Description>{text.description}</Card.Description>
       </Card.Header>
 
