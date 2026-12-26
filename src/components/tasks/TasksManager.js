@@ -9,7 +9,10 @@ import TaskItem from "@/components/tasks/TaskItem";
 import ConfirmDelete from "@/components/ui/ConfirmDelete";
 import EmptyState from "@/components/ui/EmptyState";
 
-export default function TasksManager({ openTasks, doneTasks, doneCount, projects, today }) {
+// Used by the Tasks page and by a plan's page, which sets newTaskPlanId
+export default function TasksManager({
+  openTasks, doneTasks, doneCount, projects, plans, newTaskPlanId, today,
+}) {
   // As in ProjectsManager: the content stays while a modal closes
   const [toEdit, setToEdit] = useState(null); // null when adding
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -17,6 +20,7 @@ export default function TasksManager({ openTasks, doneTasks, doneCount, projects
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   const projectById = new Map(projects.map((project) => [project.id, project]));
+  const planById = new Map(plans.map((plan) => [plan.id, plan]));
 
   const sections = [
     { id: "open", title: "Open", count: openTasks.length, tasks: openTasks, empty: "No open tasks." },
@@ -58,7 +62,11 @@ export default function TasksManager({ openTasks, doneTasks, doneCount, projects
                 {tasks.map((task) => (
                   <TaskItem
                     key={task.id}
-                    task={{ ...task, project: projectById.get(task.projectId) }}
+                    task={{
+                      ...task,
+                      project: projectById.get(task.projectId),
+                      plan: planById.get(task.planId),
+                    }}
                     today={today}
                     onEdit={openForm}
                     onDelete={openDelete}
@@ -74,7 +82,13 @@ export default function TasksManager({ openTasks, doneTasks, doneCount, projects
         <Modal.Container>
           <Modal.Dialog className="sm:max-w-md">
             <Modal.CloseTrigger />
-            <TaskForm task={toEdit} projects={projects} onClose={() => setIsFormOpen(false)} />
+            <TaskForm
+              task={toEdit}
+              projects={projects}
+              plans={plans}
+              newTaskPlanId={newTaskPlanId}
+              onClose={() => setIsFormOpen(false)}
+            />
           </Modal.Dialog>
         </Modal.Container>
       </Modal.Backdrop>

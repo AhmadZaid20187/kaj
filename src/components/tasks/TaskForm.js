@@ -11,14 +11,18 @@ import { TASK_NOTE_MAX, TASK_PRIORITIES, TASK_STATUSES, TASK_TITLE_MAX } from "@
 
 const toOptions = (choices) => Object.entries(choices).map(([id, label]) => ({ id, label }));
 
-const NO_PROJECT = "none"; // a list choice needs an id, so null can't be used
+// A list choice needs an id, so null can't be used
+const NO_PROJECT = "none";
+const NO_PLAN = "none";
 
-// The inside of the add/edit modal. With a task it edits, without it adds.
-export default function TaskForm({ task, projects, onClose }) {
+// The inside of the add/edit modal. With a task it edits, without it adds. A new
+// task starts with newTaskPlanId, if there is one.
+export default function TaskForm({ task, projects, plans, newTaskPlanId, onClose }) {
   const [title, setTitle] = useState(task?.title ?? "");
   const [status, setStatus] = useState(task?.status ?? "todo");
   const [priority, setPriority] = useState(task?.priority ?? "medium");
   const [projectId, setProjectId] = useState(task?.project?.id ?? NO_PROJECT);
+  const [planId, setPlanId] = useState((task ? task.plan?.id : newTaskPlanId) ?? NO_PLAN);
   const [dueDate, setDueDate] = useState(task?.dueDate ?? "");
   const [note, setNote] = useState(task?.note ?? "");
   const [error, setError] = useState("");
@@ -27,6 +31,10 @@ export default function TaskForm({ task, projects, onClose }) {
   const projectOptions = [
     { id: NO_PROJECT, label: "No project" },
     ...projects.map(({ id, name }) => ({ id, label: name })),
+  ];
+  const planOptions = [
+    { id: NO_PLAN, label: "No plan" },
+    ...plans.map(({ id, title }) => ({ id, label: title })),
   ];
 
   function handleSubmit(event) {
@@ -41,6 +49,7 @@ export default function TaskForm({ task, projects, onClose }) {
           status,
           priority,
           projectId: projectId === NO_PROJECT ? null : projectId,
+          planId: planId === NO_PLAN ? null : planId,
           dueDate: dueDate || null,
           note,
         };
@@ -100,6 +109,8 @@ export default function TaskForm({ task, projects, onClose }) {
           onChange={setProjectId}
           options={projectOptions}
         />
+
+        <SelectField label="Plan" value={planId} onChange={setPlanId} options={planOptions} />
 
         <TextField
           type="date"

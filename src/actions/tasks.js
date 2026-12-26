@@ -2,13 +2,14 @@
 
 import { ObjectId } from "mongodb";
 import { z } from "zod";
-import { getDhakaToday, isValidDate } from "@/lib/dates";
+import { getDhakaToday } from "@/lib/dates";
+import { getPlansCollection } from "@/lib/plans-db";
 import { getProjectsCollection } from "@/lib/projects-db";
 import { refreshPages } from "@/lib/refresh-pages";
 import { requireUser } from "@/lib/session";
 import { TASK_NOTE_MAX, TASK_PRIORITIES, TASK_STATUSES, TASK_TITLE_MAX } from "@/lib/tasks";
 import { getTasksCollection } from "@/lib/tasks-db";
-import { idSchema } from "@/lib/validation";
+import { dateSchema, idSchema, lineSchema, noteSchema } from "@/lib/validation";
 
 // Zod drops unknown fields, so a userId or completedDate sent by the browser is
 // never used. Each action returns { ok: true } or { error: "message for the user" }.
@@ -17,23 +18,17 @@ const taskId = idSchema("This task is not valid.");
 const statusSchema = z.enum(Object.keys(TASK_STATUSES), "Choose a status.");
 
 const createSchema = z.object({
-  title: z
-    .string("Enter a title.")
-    .transform((title) => title.normalize("NFC").replace(/\s+/g, " ").trim())
-    .pipe(
-      z
-        .string()
-        .min(1, "Enter a title.")
-        .max(TASK_TITLE_MAX, `Use ${TASK_TITLE_MAX} characters or fewer in the title.`),
-    ),
-  note: z
-    .string("Enter the note as text.")
-    .transform((note) => note.normalize("NFC").trim())
-    .pipe(z.string().max(TASK_NOTE_MAX, `Use ${TASK_NOTE_MAX} characters or fewer in the note.`)),
+  title: lineSchema(
+    TASK_TITLE_MAX,
+    "Enter a title.",
+    `Use ${TASK_TITLE_MAX} characters or fewer in the title.`,
+  ),
+  note: noteSchema(TASK_NOTE_MAX),
   status: statusSchema,
   priority: z.enum(Object.keys(TASK_PRIORITIES), "Choose a priority."),
   projectId: idSchema("Choose a project.").nullable(),
-  dueDate: z.string("Choose a date.").refine(isValidDate, "Choose a valid date.").nullable(),
+  planId: idSchema("Choose a plan.").nullable(),
+  dueDate: dateSchema("Choose a valid date.").nullable(),
 });
 
 const updateSchema = createSchema.extend({ id: taskId });
@@ -41,6 +36,7 @@ const setStatusSchema = z.object({ id: taskId, status: statusSchema });
 
 const SAVE_ERROR = { error: "Couldn't save the task. Please try again." };
 const PROJECT_ERROR = { error: "Choose one of your projects." };
+const PLAN_ERROR = { error: "Choose one of your plans that counts finished tasks." };
 const NOT_FOUND_ERROR = { error: "This task no longer exists." };
 
 // The project must be this user's own. No project is fine too.
@@ -48,6 +44,13 @@ async function isProjectAllowed(userId, projectId) {
   if (!projectId) return true;
   const projects = await getProjectsCollection();
   return Boolean(await projects.findOne({ _id: projectId, userId }));
+}
+
+// The plan must be this user's own and count finished tasks. No plan is fine too.
+async function isPlanAllowed(userId, planId) {
+  if (!planId) return true;
+  const plans = await getPlansCollection();
+  return Boolean(await plans.findOne({ _id: planId, userId, kind: "tasks" }));
 }
 
 // For an update: a task that was already done keeps its date, a task that becomes
@@ -68,8 +71,10 @@ export async function createTask(input) {
 
   const { title, note, status, priority, dueDate } = parsed.data;
   const projectId = parsed.data.projectId && new ObjectId(parsed.data.projectId);
+  const planId = parsed.data.planId && new ObjectId(parsed.data.planId);
   try {
     if (!(await isProjectAllowed(user.id, projectId))) return PROJECT_ERROR;
+    if (!(await isPlanAllowed(user.id, planId))) return PLAN_ERROR;
     const collection = await getTasksCollection();
     await collection.insertOne({
       userId: user.id,
@@ -78,6 +83,7 @@ export async function createTask(input) {
       status,
       priority,
       projectId,
+      planId,
       dueDate,
       completedDate: status === "done" ? getDhakaToday() : null,
       createdAt: new Date(),
@@ -98,8 +104,10 @@ export async function updateTask(input) {
 
   const { id, title, note, status, priority, dueDate } = parsed.data;
   const projectId = parsed.data.projectId && new ObjectId(parsed.data.projectId);
+  const planId = parsed.data.planId && new ObjectId(parsed.data.planId);
   try {
     if (!(await isProjectAllowed(user.id, projectId))) return PROJECT_ERROR;
+    if (!(await isPlanAllowed(user.id, planId))) return PLAN_ERROR;
     const collection = await getTasksCollection();
     // The [ ] lets the update read the old status. $literal keeps text that starts
     // with "$" as text.
@@ -111,6 +119,7 @@ export async function updateTask(input) {
           status,
           priority,
           projectId,
+          planId,
           dueDate,
           completedDate: getCompletedDateUpdate(status),
         },

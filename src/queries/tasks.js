@@ -1,4 +1,5 @@
 import "server-only";
+import { ObjectId } from "mongodb";
 import { requireUser } from "@/lib/session";
 import { TASK_PRIORITIES } from "@/lib/tasks";
 import { getTasksCollection } from "@/lib/tasks-db";
@@ -18,7 +19,8 @@ function compareOpenTasks(a, b) {
 }
 
 // Plain values only, so they can be passed to client components
-function toPlainTask({ _id, title, note, status, priority, projectId, dueDate, completedDate }) {
+function toPlainTask(task) {
+  const { _id, title, note, status, priority, projectId, planId, dueDate, completedDate } = task;
   return {
     id: _id.toString(),
     title,
@@ -26,27 +28,30 @@ function toPlainTask({ _id, title, note, status, priority, projectId, dueDate, c
     status,
     priority,
     projectId: projectId?.toString() ?? null,
+    planId: planId?.toString() ?? null,
     dueDate,
     completedDate,
   };
 }
 
-// The signed-in user's open tasks, latest done tasks, and how many are done in all
-export async function getTasks() {
+// The signed-in user's open tasks, latest done tasks, and how many are done in all.
+// With a planId, only the tasks of that plan.
+export async function getTasks(planId) {
   const { id: userId } = await requireUser();
   const collection = await getTasksCollection();
+  const where = planId ? { userId, planId: new ObjectId(planId) } : { userId };
 
   const [openTasks, doneTasks, doneCount] = await Promise.all([
     collection
-      .find({ userId, status: { $in: ["todo", "doing"] } })
+      .find({ ...where, status: { $in: ["todo", "doing"] } })
       .sort({ createdAt: 1, _id: 1 })
       .toArray(),
     collection
-      .find({ userId, status: "done" })
+      .find({ ...where, status: "done" })
       .sort({ completedDate: -1, createdAt: -1, _id: -1 })
       .limit(DONE_LIMIT)
       .toArray(),
-    collection.countDocuments({ userId, status: "done" }),
+    collection.countDocuments({ ...where, status: "done" }),
   ]);
 
   return {

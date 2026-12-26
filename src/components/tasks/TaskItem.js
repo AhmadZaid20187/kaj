@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { Button, Checkbox, Chip, toast } from "@heroui/react";
-import { CalendarDays, CircleCheck, Pencil, Trash2 } from "lucide-react";
+import { CalendarDays, CircleCheck, Flag, Pencil, Trash2 } from "lucide-react";
 import { setTaskStatus } from "@/actions/tasks";
 import { formatDate } from "@/lib/dates";
 import { PROJECT_COLORS } from "@/lib/projects";
@@ -25,7 +25,7 @@ function DueDate({ dueDate, isDone, today }) {
 
 export default function TaskItem({ task, today, onEdit, onDelete }) {
   const [isPending, startTransition] = useTransition();
-  const { title, note, status, priority, project, dueDate, completedDate } = task;
+  const { title, note, status, priority, project, plan, dueDate, completedDate } = task;
   const isDone = status === "done";
   const isTicked = isPending ? !isDone : isDone; // the new state shows while it is saving
 
@@ -85,6 +85,13 @@ export default function TaskItem({ task, today, onEdit, onDelete }) {
                 style={{ backgroundColor: PROJECT_COLORS[project.color] }}
               />
               <span className="wrap-anywhere">{project.name}</span>
+            </span>
+          )}
+          {plan && (
+            <span className="inline-flex items-center gap-1">
+              <Flag aria-hidden="true" className="size-4 shrink-0" />
+              <span className="sr-only">Plan: </span>
+              <span className="wrap-anywhere">{plan.title}</span>
             </span>
           )}
           {dueDate && <DueDate dueDate={dueDate} isDone={isDone} today={today} />}

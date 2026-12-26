@@ -7,7 +7,7 @@ import { getProjectsCollection } from "@/lib/projects-db";
 import { refreshPages } from "@/lib/refresh-pages";
 import { requireUser } from "@/lib/session";
 import { getTasksCollection } from "@/lib/tasks-db";
-import { idSchema } from "@/lib/validation";
+import { idSchema, lineSchema } from "@/lib/validation";
 
 // Zod drops unknown fields, so a userId sent by the browser is never used.
 // Each action returns { ok: true } or { error: "message for the user" }.
@@ -15,15 +15,7 @@ import { idSchema } from "@/lib/validation";
 const projectId = idSchema("This project is not valid.");
 
 const createSchema = z.object({
-  name: z
-    .string("Enter a name.")
-    .transform((name) => name.normalize("NFC").replace(/\s+/g, " ").trim())
-    .pipe(
-      z
-        .string()
-        .min(1, "Enter a name.")
-        .max(PROJECT_NAME_MAX, `Use ${PROJECT_NAME_MAX} characters or fewer.`),
-    ),
+  name: lineSchema(PROJECT_NAME_MAX, "Enter a name.", `Use ${PROJECT_NAME_MAX} characters or fewer.`),
   icon: z.enum(PROJECT_ICONS, "Choose an icon."),
   color: z.enum(Object.keys(PROJECT_COLORS), "Choose a color."),
 });

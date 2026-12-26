@@ -37,3 +37,37 @@ export function getDhakaToday(now = new Date()) {
   const get = (type) => parts.find((part) => part.type === type).value;
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
+
+const shortDateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+// "2026-12-25" -> "25 Dec", for chart axes
+export function formatShortDate(text) {
+  return shortDateFormat.format(new Date(`${text}T00:00:00Z`));
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const toDayNumber = (text) => Date.parse(`${text}T00:00:00Z`) / DAY_MS;
+
+// ("2026-12-31", 1) -> "2027-01-01"
+export function addDays(text, count) {
+  return new Date((toDayNumber(text) + count) * DAY_MS).toISOString().slice(0, 10);
+}
+
+// ("2027-01-15", 1) -> "2027-02-15". A day that the new month doesn't have becomes
+// its last day: ("2027-01-31", 1) -> "2027-02-28"
+export function addMonths(text, count) {
+  const [year, month, day] = text.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(year, month + count, 0)).getUTCDate();
+  const date = new Date(Date.UTC(year, month - 1 + count, Math.min(day, lastDay)));
+  return date.toISOString().slice(0, 10);
+}
+
+// Counts both days: 1 Jan to 31 Jan is 31. 0 or less when end is before start.
+export function countDays(start, end) {
+  return toDayNumber(end) - toDayNumber(start) + 1;
+}
