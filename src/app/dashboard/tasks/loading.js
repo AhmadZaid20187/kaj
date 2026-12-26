@@ -7,6 +7,7 @@ export default function TasksLoading() {
       <Skeleton className="h-8 w-32 rounded-lg" />
       <Skeleton className="mt-2 h-5 w-64 max-w-full rounded-lg" />
       <Skeleton className="mt-4 h-10 w-28 rounded-3xl" />
+      <Skeleton className="mt-6 h-52 rounded-2xl lg:h-16" />
       <Skeleton className="mt-8 h-7 w-24 rounded-lg" />
       <div className="mt-3 flex flex-col gap-3">
         {Array.from({ length: 5 }, (_, index) => (

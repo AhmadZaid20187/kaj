@@ -7,6 +7,7 @@ import ProgressChart from "@/components/plans/ProgressChart";
 import TasksManager from "@/components/tasks/TasksManager";
 import { formatDate, getDhakaToday } from "@/lib/dates";
 import { requireUser } from "@/lib/session";
+import { DONE_MAX } from "@/lib/task-filters";
 import { getPlan, getTaskPlans } from "@/queries/plans";
 import { getProjects } from "@/queries/projects";
 import { getTasks } from "@/queries/tasks";
@@ -16,10 +17,11 @@ export async function generateMetadata({ params }) {
   return { title: plan?.title ?? "Plan not found" };
 }
 
-// The same task list and form as on the Tasks page, with only this plan's tasks
+// The same task list and form as on the Tasks page, with all of this plan's tasks and
+// no filters
 async function PlanTasks({ planId, today }) {
   const [tasks, projects, plans] = await Promise.all([
-    getTasks(planId),
+    getTasks({ planId, doneLimit: DONE_MAX }),
     getProjects(),
     getTaskPlans(),
   ]);

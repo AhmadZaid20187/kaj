@@ -1,18 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button, Modal } from "@heroui/react";
 import { Plus } from "lucide-react";
 import { deleteTask } from "@/actions/tasks";
+import TaskFilters from "@/components/tasks/TaskFilters";
 import TaskForm from "@/components/tasks/TaskForm";
 import TaskItem from "@/components/tasks/TaskItem";
 import ConfirmDelete from "@/components/ui/ConfirmDelete";
 import EmptyState from "@/components/ui/EmptyState";
+import { DONE_MAX, DONE_STEP, NO_FILTERS, toQueryString } from "@/lib/task-filters";
 
-// Used by the Tasks page and by a plan's page, which sets newTaskPlanId
+function getUrl(filters, doneLimit) {
+  const query = toQueryString(filters, doneLimit);
+  return query ? `/dashboard/tasks?${query}` : "/dashboard/tasks";
+}
+
+// Used by the Tasks page, which sets filters and doneLimit, and by a plan's page,
+// which sets newTaskPlanId and has no filters
 export default function TasksManager({
-  openTasks, doneTasks, doneCount, projects, plans, newTaskPlanId, today,
+  openTasks, doneTasks, doneCount, hasTasks, filters, doneLimit, projects, plans, newTaskPlanId, today,
 }) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
   // As in ProjectsManager: the content stays while a modal closes
   const [toEdit, setToEdit] = useState(null); // null when adding
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -22,10 +35,20 @@ export default function TasksManager({
   const projectById = new Map(projects.map((project) => [project.id, project]));
   const planById = new Map(plans.map((plan) => [plan.id, plan]));
 
+  const hasFilters = toQueryString(filters ?? NO_FILTERS) !== "";
+  // With filters, a list without results is left out
   const sections = [
     { id: "open", title: "Open", count: openTasks.length, tasks: openTasks, empty: "No open tasks." },
     { id: "done", title: "Done", count: doneCount, tasks: doneTasks, empty: "No done tasks yet." },
-  ];
+  ].filter(({ count }) => count > 0 || !hasFilters);
+
+  const canShowMore = filters && doneCount > doneTasks.length && doneLimit < DONE_MAX;
+  const moreUrl = canShowMore && getUrl(filters, Math.min(doneLimit + DONE_STEP, DONE_MAX));
+
+  // In a transition, so the old list stays (a little lighter) until the new one is here
+  function goTo(url) {
+    startTransition(() => router.replace(url, { scroll: false }));
+  }
 
   function openForm(task) {
     setToEdit(task);
@@ -44,39 +67,72 @@ export default function TasksManager({
         Add task
       </Button>
 
-      {openTasks.length + doneCount === 0 ? (
-        <EmptyState title="No tasks yet" text="Add your first task to see it here." />
-      ) : (
-        sections.map(({ id, title, count, tasks, empty }) => (
-          <section key={id} aria-labelledby={`${id}-heading`} className="mt-8">
-            <h2 id={`${id}-heading`} className="text-lg font-semibold">
-              {title} <span className="font-normal text-muted">{count}</span>
-            </h2>
-            {count > tasks.length && (
-              <p className="text-sm text-muted">Only the latest {tasks.length} are shown.</p>
-            )}
-            {tasks.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">{empty}</p>
-            ) : (
-              <ul className="mt-3 flex flex-col gap-3">
-                {tasks.map((task) => (
-                  <TaskItem
-                    key={task.id}
-                    task={{
-                      ...task,
-                      project: projectById.get(task.projectId),
-                      plan: planById.get(task.planId),
-                    }}
-                    today={today}
-                    onEdit={openForm}
-                    onDelete={openDelete}
-                  />
-                ))}
-              </ul>
-            )}
-          </section>
-        ))
+      {filters && hasTasks && (
+        <TaskFilters
+          filters={filters}
+          projects={projects}
+          isPending={isPending}
+          onApply={(nextFilters) => goTo(getUrl(nextFilters))}
+        />
       )}
+
+      <div
+        aria-busy={isPending}
+        className={`transition-opacity ${isPending ? "opacity-50" : ""}`}
+      >
+        {!hasTasks && (
+          <EmptyState title="No tasks yet" text="Add your first task to see it here." />
+        )}
+        {hasTasks && sections.length === 0 && (
+          <EmptyState
+            title="No results"
+            text="No tasks match these filters. Try changing or clearing them."
+          />
+        )}
+        {hasTasks &&
+          sections.map(({ id, title, count, tasks, empty }) => (
+            <section key={id} aria-labelledby={`${id}-heading`} className="mt-8">
+              <h2 id={`${id}-heading`} className="text-lg font-semibold">
+                {title} <span className="font-normal text-muted">{count}</span>
+              </h2>
+              {count > tasks.length && (
+                <p className="text-sm text-muted">Only the latest {tasks.length} are shown.</p>
+              )}
+              {tasks.length === 0 ? (
+                <p className="mt-3 text-sm text-muted">{empty}</p>
+              ) : (
+                <ul className="mt-3 flex flex-col gap-3">
+                  {tasks.map((task) => (
+                    <TaskItem
+                      key={task.id}
+                      task={{
+                        ...task,
+                        project: projectById.get(task.projectId),
+                        plan: planById.get(task.planId),
+                      }}
+                      today={today}
+                      onEdit={openForm}
+                      onDelete={openDelete}
+                    />
+                  ))}
+                </ul>
+              )}
+              {id === "done" && moreUrl && (
+                <Link
+                  href={moreUrl}
+                  prefetch={false}
+                  className="button button--secondary mt-3"
+                  onNavigate={(event) => {
+                    event.preventDefault();
+                    goTo(moreUrl);
+                  }}
+                >
+                  Show more
+                </Link>
+              )}
+            </section>
+          ))}
+      </div>
 
       <Modal.Backdrop isOpen={isFormOpen} onOpenChange={setIsFormOpen}>
         <Modal.Container>

@@ -1,10 +1,10 @@
 import "server-only";
 import { ObjectId } from "mongodb";
+import { addDays, getDhakaToday } from "@/lib/dates";
 import { requireUser } from "@/lib/session";
+import { DONE_STEP, NO_FILTERS, NO_PROJECT } from "@/lib/task-filters";
 import { TASK_PRIORITIES } from "@/lib/tasks";
 import { getTasksCollection } from "@/lib/tasks-db";
-
-const DONE_LIMIT = 20;
 
 const PRIORITY_ORDER = Object.keys(TASK_PRIORITIES); // high first
 
@@ -34,29 +34,61 @@ function toPlainTask(task) {
   };
 }
 
+// So "50%" or "a.b" is searched as typed, not as a regex pattern
+function escapeRegex(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// The MongoDB conditions for all filters but the status
+function getConditions({ q, priority, project, due }) {
+  const conditions = {};
+  if (q) {
+    const search = { $regex: escapeRegex(q), $options: "i" };
+    conditions.$or = [{ title: search }, { note: search }];
+  }
+  if (priority) conditions.priority = priority;
+  if (project) conditions.projectId = project === NO_PROJECT ? null : new ObjectId(project);
+
+  const today = getDhakaToday();
+  if (due === "late") conditions.dueDate = { $lt: today };
+  if (due === "today") conditions.dueDate = today;
+  if (due === "week") conditions.dueDate = { $gte: today, $lte: addDays(today, 6) };
+  if (due === "none") conditions.dueDate = null;
+  return conditions;
+}
+
 // The signed-in user's open tasks, latest done tasks, and how many are done in all.
-// With a planId, only the tasks of that plan.
-export async function getTasks(planId) {
+// With a planId, only the tasks of that plan. filters come from parseFilters().
+export async function getTasks({ planId, filters = NO_FILTERS, doneLimit = DONE_STEP } = {}) {
   const { id: userId } = await requireUser();
   const collection = await getTasksCollection();
-  const where = planId ? { userId, planId: new ObjectId(planId) } : { userId };
+  const allTasks = planId ? { userId, planId: new ObjectId(planId) } : { userId };
+  const where = { ...allTasks, ...getConditions(filters) };
 
-  const [openTasks, doneTasks, doneCount] = await Promise.all([
+  // A done task is never late
+  const isShown = (status) =>
+    (!filters.status || filters.status === status) && !(status === "done" && filters.due === "late");
+  const openWhere = { ...where, status: { $in: ["todo", "doing"].filter(isShown) } };
+  const doneWhere = { ...where, status: { $in: ["done"].filter(isShown) } };
+
+  const [openTasks, doneTasks, doneCount, anyTask] = await Promise.all([
     collection
-      .find({ ...where, status: { $in: ["todo", "doing"] } })
+      .find(openWhere)
       .sort({ createdAt: 1, _id: 1 })
       .toArray(),
     collection
-      .find({ ...where, status: "done" })
+      .find(doneWhere)
       .sort({ completedDate: -1, createdAt: -1, _id: -1 })
-      .limit(DONE_LIMIT)
+      .limit(doneLimit)
       .toArray(),
-    collection.countDocuments({ ...where, status: "done" }),
+    collection.countDocuments(doneWhere),
+    collection.findOne(allTasks, { projection: { _id: 1 } }),
   ]);
 
   return {
     openTasks: openTasks.sort(compareOpenTasks).map(toPlainTask),
     doneTasks: doneTasks.map(toPlainTask),
     doneCount,
+    hasTasks: anyTask !== null, // without the filters
   };
 }

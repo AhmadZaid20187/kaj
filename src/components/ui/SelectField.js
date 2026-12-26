@@ -2,10 +2,11 @@
 
 import { Label, ListBox, Select } from "@heroui/react";
 
-// A list to choose one thing from. options is [{ id, label }].
-export default function SelectField({ label, value, onChange, options }) {
+// A list to choose one thing from. options is [{ id, label }]. The secondary look is
+// for white boxes, and the primary look is for the gray page.
+export default function SelectField({ label, value, onChange, options, variant = "secondary" }) {
   return (
-    <Select value={value} onChange={onChange} fullWidth variant="secondary">
+    <Select value={value} onChange={onChange} fullWidth variant={variant}>
       <Label>{label}</Label>
       <Select.Trigger>
         <Select.Value />
