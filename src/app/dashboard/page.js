@@ -1,15 +1,16 @@
-import LogOutButton from "@/components/auth/LogOutButton";
+import EmptyState from "@/components/ui/EmptyState";
 import { requireUser } from "@/lib/session";
 
-export const metadata = { title: "Dashboard" };
+export const metadata = { title: "Overview" };
 
-export default async function DashboardPage() {
-  const user = await requireUser();
+export default async function OverviewPage() {
+  await requireUser();
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
-      <h1 className="text-3xl font-semibold wrap-anywhere">Hello, {user.name}</h1>
-      <LogOutButton />
-    </main>
+    <>
+      <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
+      <p className="mt-1 text-muted">Your tasks and plans at a glance.</p>
+      <EmptyState title="Nothing to show yet" text="A summary of your tasks and plans will be here." />
+    </>
   );
 }
