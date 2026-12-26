@@ -46,8 +46,8 @@ function DeleteForm({ email, hasPassword, hasGoogle, isPending, setIsPending, on
       </AlertDialog.Header>
       <AlertDialog.Body className="flex flex-col gap-4 p-1">
         <p className="wrap-anywhere">
-          This deletes the account {email} with all its tasks, plans, progress and projects. You
-          can&apos;t undo this.
+          This deletes the account {email} with all its tasks, daily tasks, plans, progress and
+          projects. You can&apos;t undo this.
         </p>
         {hasPassword ? (
           <PasswordField

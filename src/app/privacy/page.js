@@ -59,6 +59,10 @@ export default function PrivacyPage() {
               project, plan and due date, and the days you added and finished them.
             </li>
             <li>
+              <strong className="font-medium">Your daily tasks:</strong> the title, note and time, the
+              day you added them, and each day you ticked them.
+            </li>
+            <li>
               <strong className="font-medium">Your projects:</strong> the name, icon and color. New
               accounts start with a few.
             </li>
@@ -113,21 +117,23 @@ export default function PrivacyPage() {
         <Section title="Who can see your data">
           <p>
             Other users can&apos;t see your data. The person who runs Kaj can open the database, and
-            could see your name, email, tasks, projects, plans, progress entries and logins there.
+            could see your name, email, tasks, daily tasks, projects, plans, progress entries and logins
+            there.
           </p>
         </Section>
 
         <Section title="Changing and deleting your data">
           <p>
-            You can change or delete tasks, projects and plans at any time, and delete progress entries.
-            You can change your name, and your password if you have one, in Settings.
+            You can change or delete tasks, daily tasks, projects and plans at any time, and delete
+            progress entries. Deleting a daily task also deletes the days you ticked it. You can change
+            your name, and your password if you have one, in Settings.
           </p>
           <p>
             To delete everything, open Settings and choose Delete account. This removes your account,
-            tasks, projects, plans, progress entries and login records from the database right away. It
-            can&apos;t be undone. The count of tries has no name or email in it, and is removed
-            separately. If you used Google, you can also remove Kaj in the settings of your Google
-            account.
+            tasks, daily tasks, projects, plans, progress entries and login records from the database
+            right away. It can&apos;t be undone. The count of tries has no name or email in it, and is
+            removed separately. If you used Google, you can also remove Kaj in the settings of your
+            Google account.
           </p>
           <p>
             Until you delete your account, your data is kept, including records of old logins that ended

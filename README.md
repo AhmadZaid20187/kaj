@@ -7,6 +7,8 @@ and see how far you are.
 
 - **Tasks:** add, edit and delete tasks with a note, status, priority, project, plan and due date.
   Search them and filter by status, priority, project and due date. The filters are kept in the URL.
+- **Daily tasks:** things you do every day, with an optional time and note. Tick them for today and see
+  how many are done.
 - **Projects:** new accounts start with 4, and you can add your own with an icon and color.
 - **Plans:** a goal reached by finishing tasks, or by adding up a number such as km or pages. Each plan
   shows if you are on track or behind, with a chart of the planned and the real progress.
@@ -73,13 +75,18 @@ The app works without the optional ones. It then hides **Continue with Google**.
   are saved as plain text like `2026-12-26`, and "today" is always the day in Asia/Dhaka, wherever the
   server is. See `src/lib/dates.js`.
 - **Numbers that are never out of date.** The progress of a plan and the numbers on the overview aren't
-  saved. They are worked out from the tasks and entries each time. See `src/queries/`.
+  saved, and neither is the count of daily tasks done. They are worked out from the tasks, entries and
+  ticks each time. See `src/queries/`.
+- **Ticks that stay on the right day.** A tick sends the day on the page and the state the user wants, not
+  "switch it". So a page left open past midnight still ticks the day it shows, and sending a tick twice
+  changes nothing. A unique index in MongoDB allows one tick per task and day. See
+  `src/actions/daily.js`.
 - **Keeping each user's data private.** Every query and action finds the logged-in user on the server
   and filters by that user. A user id sent by the browser is never used.
 - **Deleting an account safely.** The password is checked on the server. Users who only have Google type
-  their email and must have logged in within the last 10 minutes. Then the user's tasks, progress
-  entries, plans and projects are deleted in one database transaction: all or nothing. See
-  `src/lib/delete-user-data.js`.
+  their email and must have logged in within the last 10 minutes. Then the user's tasks, daily tasks
+  and their ticks, progress entries, plans and projects are deleted in one database transaction: all
+  or nothing. See `src/lib/delete-user-data.js`.
 - **Google login without account theft.** Someone could sign up with another person's email and wait for
   them to use Google. So Google opens an existing account only when its email is verified. Otherwise the
   owner logs in with the password and connects Google in Settings.

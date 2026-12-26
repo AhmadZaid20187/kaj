@@ -1,3 +1,4 @@
+import { getDailyLogsCollection, getDailyTasksCollection } from "@/lib/daily-db";
 import { client } from "@/lib/db";
 import { getPlanEntriesCollection, getPlansCollection } from "@/lib/plans-db";
 import { getProjectsCollection } from "@/lib/projects-db";
@@ -12,6 +13,8 @@ export async function deleteUserData(userId) {
 
   const collections = await Promise.all([
     getTasksCollection(),
+    getDailyLogsCollection(),
+    getDailyTasksCollection(),
     getPlanEntriesCollection(),
     getPlansCollection(),
     getProjectsCollection(),

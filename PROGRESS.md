@@ -17,8 +17,10 @@ Kaj is a personal task and plan tracker. Users will add tasks and group them in 
 - Settings: change the name and password, or delete the account with all its data (the password is checked on the server).
 - Error pages, a page for wrong addresses, the home page, the privacy page and the README. Every page was checked at 360px wide.
 - Google login (step 11, part 1): "Continue with Google" on the log in and sign up pages, and "Connect Google" in Settings. The log in page asks for the email first, then shows the password box. Users without a password delete their account by typing their email, within 10 minutes of logging in.
+- Daily tasks, part 1: the Daily page shows today's list with a tick box, an optional time and note, and "2 of 5 done" with a progress bar. A tick is saved for the day on the page (today or yesterday), and the count is always worked out, never saved.
 
 ## Next
 
 - Go live: set BETTER_AUTH_URL, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on Vercel, and add the live redirect URI in the Google Cloud console
+- Daily tasks, later parts: past days, pausing and a new look
 - Extras

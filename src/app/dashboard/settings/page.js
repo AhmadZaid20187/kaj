@@ -62,7 +62,7 @@ export default async function SettingsPage({ searchParams }) {
         )}
         <Panel
           title="Delete account"
-          description="Deletes your account, tasks, plans and projects for good."
+          description="Deletes your account, tasks, daily tasks, plans and projects for good."
         >
           <DeleteAccount email={email} hasPassword={hasPassword} hasGoogle={isGoogleOn} />
         </Panel>
