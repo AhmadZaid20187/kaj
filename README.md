@@ -12,15 +12,16 @@ and see how far you are.
   shows if you are on track or behind, with a chart of the planned and the real progress.
 - **Overview:** what is due today and what is late, a chart of the tasks finished in the last 14 days,
   and your active plans.
-- **Account:** sign up and log in with email and password, change your name and password, or delete your
-  account with all its data.
+- **Account:** sign up and log in with email and password or with Google, connect Google later, change
+  your name and password, or delete your account with all its data.
 - Works on phones, tablets and computers, and has loading, empty and error states.
 
 ## Tech stack
 
 - [Next.js](https://nextjs.org) 16 (App Router, Server Actions) and React 19, in JavaScript
 - [MongoDB](https://www.mongodb.com) with the official Node.js driver
-- [Better Auth](https://www.better-auth.com) for accounts and logins
+- [Better Auth](https://www.better-auth.com) for accounts and logins, with
+  Google login
 - [HeroUI](https://heroui.com) 3 and [Tailwind CSS](https://tailwindcss.com) 4
 - [Recharts](https://recharts.org) for charts, [Zod](https://zod.dev) for checking input, and
   [Lucide](https://lucide.dev) for icons
@@ -38,7 +39,12 @@ and so does a local replica set.
 
 2. Copy `.env.example` to `.env.local` and fill in the values.
 
-3. Start the app, and open the address it prints:
+3. Optional: turn on Google login. In the
+   [Google Cloud console](https://console.cloud.google.com/auth/clients), create a client of the type
+   "Web application". Add the redirect URI `http://localhost:3000/api/auth/callback/google`, and the
+   same path on your live address.
+
+4. Start the app, and open the address it prints:
 
    ```bash
    npm run dev
@@ -56,6 +62,10 @@ These are secret. Keep the values in `.env.local`, which Git ignores, and never 
 | `MONGODB_DB` | Database name |
 | `BETTER_AUTH_SECRET` | At least 32 random characters |
 | `BETTER_AUTH_URL` | Address of the app |
+| `GOOGLE_CLIENT_ID` | Client ID for Google login (optional) |
+| `GOOGLE_CLIENT_SECRET` | Client secret for Google login (optional) |
+
+The app works without the optional ones. It then hides **Continue with Google**.
 
 ## Problems I solved
 
@@ -66,7 +76,13 @@ These are secret. Keep the values in `.env.local`, which Git ignores, and never 
   saved. They are worked out from the tasks and entries each time. See `src/queries/`.
 - **Keeping each user's data private.** Every query and action finds the logged-in user on the server
   and filters by that user. A user id sent by the browser is never used.
-- **Deleting an account safely.** The password is checked on the server. Then the user's tasks, progress
+- **Deleting an account safely.** The password is checked on the server. Users who only have Google type
+  their email and must have logged in within the last 10 minutes. Then the user's tasks, progress
   entries, plans and projects are deleted in one database transaction: all or nothing. See
   `src/lib/delete-user-data.js`.
+- **Google login without account theft.** Someone could sign up with another person's email and wait for
+  them to use Google. So Google opens an existing account only when its email is verified. Otherwise the
+  owner logs in with the password and connects Google in Settings.
+- **A login page that gives nothing away.** The password box appears as soon as an email is complete. The
+  page never asks the server if the email has an account.
 - **Limiting password guesses.** The number of tries is kept in MongoDB, so it is shared by all servers.

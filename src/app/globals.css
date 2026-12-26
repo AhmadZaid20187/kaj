@@ -52,6 +52,17 @@
   }
 }
 
+/* Changes nothing you see. It tells AuthForm.js that the browser filled in the email. */
+@keyframes autofilled {
+  from {
+    outline-offset: 0;
+  }
+}
+
+.autofill-check:autofill {
+  animation: autofilled 1ms;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

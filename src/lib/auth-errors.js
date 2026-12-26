@@ -1,5 +1,22 @@
 // Turns Better Auth's answers into messages for the user
 
+const GOOGLE_ERRORS = {
+  account_not_linked:
+    "This email already has a password. Log in with it, then connect Google in Settings.",
+  access_denied: "Google login was cancelled.",
+  email_does_not_match: "Choose the Google account that has the same email as your Kaj account.",
+  account_already_linked_to_different_user:
+    "That Google account is already connected to another Kaj account.",
+};
+
+// The message for ?error=... in the address after a failed Google login
+export function getGoogleError(code) {
+  if (!code) return "";
+  return Object.hasOwn(GOOGLE_ERRORS, code)
+    ? GOOGLE_ERRORS[code]
+    : "Google login didn't work. Please try again.";
+}
+
 function getMessage(error) {
   if (error.code === "INVALID_EMAIL_OR_PASSWORD") return "Wrong email or password.";
   if (error.code === "INVALID_PASSWORD") return "Your current password is wrong.";

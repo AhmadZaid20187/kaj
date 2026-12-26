@@ -1,17 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, Card, Description, FieldError, Form, Input, Label, Spinner, TextField, toast } from "@heroui/react";
+import GoogleButton from "@/components/auth/GoogleButton";
 import { authClient } from "@/lib/auth-client";
 import { getAuthError } from "@/lib/auth-errors";
-import { PASSWORD_MAX, PASSWORD_MIN, USER_NAME_MAX } from "@/lib/user";
+import { isFullEmail, PASSWORD_MAX, PASSWORD_MIN, USER_NAME_MAX } from "@/lib/user";
 
 const TEXT = {
   login: {
     title: "Log in",
-    description: "Welcome back. Enter your email and password.",
+    description: "Welcome back.",
     button: "Log in",
     question: "New to Kaj?",
     link: { href: "/register", label: "Create an account" },
@@ -25,20 +26,39 @@ const TEXT = {
   },
 };
 
-// One form for /login and /register
-export default function AuthForm({ mode }) {
+// One form for /login and /register. googleError is the message after a Google
+// login that failed. /login first asks for the email only. It never checks if the
+// email has an account, because that would show strangers who uses Kaj.
+export default function AuthForm({ mode, hasGoogle, googleError = "" }) {
   const router = useRouter();
-  const [error, setError] = useState("");
+  const emailRef = useRef(null);
+  const [error, setError] = useState(googleError);
   const [isPending, setIsPending] = useState(false);
   const isRegister = mode === "register";
   const text = TEXT[mode];
+  // Once shown it stays, so correcting the email doesn't clear the password
+  const [showPassword, setShowPassword] = useState(isRegister);
+
+  const [email, setEmail] = useState("");
+
+  // The browser can fill in the email before this code runs, or without telling
+  // the page. globals.css starts an animation on a filled-in email box.
+  const checkEmail = () => {
+    const input = emailRef.current;
+    setEmail(input.value);
+    if (isFullEmail(input.value) || input.matches(":autofill")) setShowPassword(true);
+  };
+  useEffect(checkEmail, []);
 
   async function handleSubmit(event) {
     event.preventDefault();
     if (isPending) return;
+    if (!showPassword) {
+      setShowPassword(true); // the browser accepts a few more emails than isFullEmail
+      return;
+    }
 
     const form = new FormData(event.currentTarget);
-    const email = form.get("email").trim();
     const password = form.get("password");
 
     setError("");
@@ -46,8 +66,8 @@ export default function AuthForm({ mode }) {
 
     const message = await getAuthError(
       isRegister
-        ? authClient.signUp.email({ name: form.get("name").trim(), email, password })
-        : authClient.signIn.email({ email, password }),
+        ? authClient.signUp.email({ name: form.get("name").trim(), email: email.trim(), password })
+        : authClient.signIn.email({ email: email.trim(), password }),
     );
     if (message) {
       setError(message);
@@ -69,6 +89,16 @@ export default function AuthForm({ mode }) {
       </Card.Header>
 
       <Card.Content>
+        {hasGoogle && (
+          <>
+            <GoogleButton fullWidth callbackURL="/dashboard" errorCallbackURL={`/${mode}`}>
+              Continue with Google
+            </GoogleButton>
+            <p className="my-4 flex items-center gap-3 text-sm text-muted before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+              or
+            </p>
+          </>
+        )}
         {/* method="post" keeps the password out of the URL if JavaScript hasn't loaded */}
         <Form method="post" className="flex flex-col gap-4" onSubmit={handleSubmit}>
           {isRegister && (
@@ -86,26 +116,42 @@ export default function AuthForm({ mode }) {
             </TextField>
           )}
 
-          <TextField name="email" type="email" isRequired fullWidth autoComplete="email">
+          <TextField
+            name="email"
+            type="email"
+            isRequired
+            fullWidth
+            autoComplete={isRegister ? "email" : "username"}
+            value={email}
+            onChange={checkEmail}
+          >
             <Label>Email</Label>
-            <Input variant="secondary" placeholder="you@example.com" />
+            <Input
+              ref={emailRef}
+              variant="secondary"
+              placeholder="you@example.com"
+              className="autofill-check"
+              onAnimationStart={checkEmail}
+            />
             <FieldError />
           </TextField>
 
-          <TextField
-            name="password"
-            type="password"
-            isRequired
-            fullWidth
-            minLength={isRegister ? PASSWORD_MIN : undefined}
-            maxLength={PASSWORD_MAX}
-            autoComplete={isRegister ? "new-password" : "current-password"}
-          >
-            <Label>Password</Label>
-            <Input variant="secondary" />
-            {isRegister && <Description>At least {PASSWORD_MIN} characters</Description>}
-            <FieldError />
-          </TextField>
+          {showPassword && (
+            <TextField
+              name="password"
+              type="password"
+              isRequired
+              fullWidth
+              minLength={isRegister ? PASSWORD_MIN : undefined}
+              maxLength={PASSWORD_MAX}
+              autoComplete={isRegister ? "new-password" : "current-password"}
+            >
+              <Label>Password</Label>
+              <Input variant="secondary" />
+              {isRegister && <Description>At least {PASSWORD_MIN} characters</Description>}
+              <FieldError />
+            </TextField>
+          )}
 
           {error && (
             <p role="alert" className="text-sm text-danger">
@@ -115,7 +161,7 @@ export default function AuthForm({ mode }) {
 
           <Button type="submit" fullWidth isPending={isPending}>
             {isPending && <Spinner color="current" size="sm" />}
-            {text.button}
+            {showPassword ? text.button : "Continue"}
           </Button>
         </Form>
       </Card.Content>

@@ -45,8 +45,14 @@ export default function PrivacyPage() {
           <List>
             <li>
               <strong className="font-medium">Your account:</strong> your name, your email address,
-              your password and when you signed up. The password is saved scrambled (hashed), so nobody
-              can read it, not even us.
+              when you signed up, and your password, if you have one. The password is saved scrambled
+              (hashed), so nobody can read it, not even us.
+            </li>
+            <li>
+              <strong className="font-medium">From Google:</strong> if you continue with Google or
+              connect it, Google shares your name, email address, the address of your profile picture
+              and the ID of your Google account. Kaj saves these with the login tokens that Google
+              gives. It can&apos;t see your Google password, your emails or your contacts.
             </li>
             <li>
               <strong className="font-medium">Your tasks:</strong> the title, note, status, priority,
@@ -78,8 +84,9 @@ export default function PrivacyPage() {
 
         <Section title="In your browser">
           <p>
-            Kaj uses one cookie, which keeps you logged in. You are logged out if you don&apos;t use Kaj
-            for about 7 days. When you log in or out, or change your account, a small entry in your
+            Kaj uses one cookie, which keeps you logged in. While you log in with Google, a second one
+            protects that login. It ends after a few minutes. You are logged out if you don&apos;t use
+            Kaj for about 7 days. When you log in or out, or change your account, a small entry in your
             browser&apos;s storage tells your other open Kaj tabs. It holds no name, email, tasks or
             plans.
           </p>
@@ -95,6 +102,10 @@ export default function PrivacyPage() {
               <strong className="font-medium">Vercel</strong> hosts the website. Every visit goes
               through it, so it handles your IP address and the data you send.
             </li>
+            <li>
+              <strong className="font-medium">Google</strong> is used only if you choose to log in with
+              it. It then knows that you use Kaj.
+            </li>
           </List>
           <p>Your data is not sent to any other company.</p>
         </Section>
@@ -109,13 +120,14 @@ export default function PrivacyPage() {
         <Section title="Changing and deleting your data">
           <p>
             You can change or delete tasks, projects and plans at any time, and delete progress entries.
-            You can change your name and password in Settings.
+            You can change your name, and your password if you have one, in Settings.
           </p>
           <p>
             To delete everything, open Settings and choose Delete account. This removes your account,
             tasks, projects, plans, progress entries and login records from the database right away. It
             can&apos;t be undone. The count of tries has no name or email in it, and is removed
-            separately.
+            separately. If you used Google, you can also remove Kaj in the settings of your Google
+            account.
           </p>
           <p>
             Until you delete your account, your data is kept, including records of old logins that ended
