@@ -39,6 +39,25 @@ const bn = {
   "Done for {date}.": "{date}: হয়েছে।",
   "Not done for {date}.": "{date}: বাকি আছে।",
 
+  "There were no daily tasks on this day.": "এই দিনে প্রতিদিনের কোনো কাজ ছিল না।",
+  "You can only change today and yesterday.": "শুধু আজ আর গতকালের কাজ বদলানো যায়।",
+  "Back to today": "আজকের দিনে ফিরুন",
+
+  // Calendar of the Daily page
+  "Previous month": "আগের মাস",
+  "Next month": "পরের মাস",
+  Sun: "রবি",
+  Mon: "সোম",
+  Tue: "মঙ্গল",
+  Wed: "বুধ",
+  Thu: "বৃহঃ",
+  Fri: "শুক্র",
+  Sat: "শনি",
+  "{date}: {done} of {count} done": "{date}: {count}টির মধ্যে {done}টি হয়েছে",
+  "All done: {count}": "সব হয়েছে: {count}",
+  "Some done: {count}": "কিছু হয়েছে: {count}",
+  "Skipped: {count}": "বাদ গেছে: {count}",
+
   // Daily task form
   "Add daily task": "প্রতিদিনের কাজ যোগ করুন",
   "New daily task": "প্রতিদিনের নতুন কাজ",

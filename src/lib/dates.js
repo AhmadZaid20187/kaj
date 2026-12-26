@@ -75,6 +75,26 @@ export function formatShortDate(text, language) {
   return shortDateFormat.format(new Date(`${text}T00:00:00Z`));
 }
 
+const monthFormat = new Intl.DateTimeFormat("en-GB", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+// "2026-12" -> "December 2026" or "ডিসেম্বর ২০২৬"
+export function formatMonth(text, language) {
+  if (language === "bn") {
+    const [year, month] = text.split("-");
+    return `${BANGLA_MONTHS[Number(month) - 1]} ${toBanglaDigits(year)}`;
+  }
+  return monthFormat.format(new Date(`${text}-01T00:00:00Z`));
+}
+
+// 0 for Sunday to 6 for Saturday
+export function getWeekday(text) {
+  return new Date(`${text}T00:00:00Z`).getUTCDay();
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const toDayNumber = (text) => Date.parse(`${text}T00:00:00Z`) / DAY_MS;

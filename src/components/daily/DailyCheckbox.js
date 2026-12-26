@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 import { Checkbox } from "@heroui/react";
 import { useLanguage } from "@/components/language/LanguageProvider";
 
-// The tick box of a daily task, on the Daily and the Overview page
+// The tick box of a daily task, on the Daily and the Overview page.
+// Without onTick it can be read, but not changed.
 export default function DailyCheckbox({ task, onTick }) {
   const { t } = useLanguage();
   const { id, title, isDone, isSaving } = task;
@@ -28,7 +29,8 @@ export default function DailyCheckbox({ task, onTick }) {
       className="shrink-0"
       isSelected={isDone}
       isDisabled={isSaving}
-      onChange={(willBeDone) => onTick(id, willBeDone)}
+      isReadOnly={!onTick}
+      onChange={(willBeDone) => onTick?.(id, willBeDone)}
     >
       {/* The padding makes the box easy to tap */}
       <Checkbox.Content className="p-2.5">

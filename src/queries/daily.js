@@ -1,6 +1,6 @@
 import "server-only";
 import { getDailyLogsCollection, getDailyTasksCollection } from "@/lib/daily-db";
-import { addDays, getDhakaToday } from "@/lib/dates";
+import { addDays, addMonths, countDays, getDhakaToday } from "@/lib/dates";
 import { requireUser } from "@/lib/session";
 
 // Earliest time first, and tasks without a time last
@@ -34,6 +34,35 @@ export async function getDailyTasks(date) {
   return taskRows
     .sort(compareTimes)
     .map((task) => toPlainTask(task, doneIds.has(task._id.toString())));
+}
+
+// For the calendar of one month ("2026-12"): how many daily tasks each day had, and how
+// many of them were done. Days after today have none. firstMonth is the month of the
+// user's first daily task, or null without any.
+export async function getDailyMonth(month) {
+  const { id: userId } = await requireUser();
+  const today = getDhakaToday();
+  const firstDay = `${month}-01`;
+  const lastDay = addDays(addMonths(firstDay, 1), -1);
+  const [tasks, logs] = await Promise.all([getDailyTasksCollection(), getDailyLogsCollection()]);
+
+  const [taskRows, logRows] = await Promise.all([
+    tasks.find({ userId }, { projection: { startDate: 1 } }).sort({ startDate: 1 }).toArray(),
+    logs.find({ userId, date: { $gte: firstDay, $lte: lastDay } }).toArray(),
+  ]);
+  const doneKeys = new Set(logRows.map(({ date, dailyTaskId }) => `${date} ${dailyTaskId}`));
+
+  const days = Array.from({ length: countDays(firstDay, lastDay) }, (_, index) => {
+    const date = addDays(firstDay, index);
+    const dayTasks = date > today ? [] : taskRows.filter(({ startDate }) => startDate <= date);
+    return {
+      date,
+      count: dayTasks.length,
+      doneCount: dayTasks.filter(({ _id }) => doneKeys.has(`${date} ${_id}`)).length,
+    };
+  });
+
+  return { days, firstMonth: taskRows[0]?.startDate.slice(0, 7) ?? null };
 }
 
 const MISSED_DAYS = 7; // how many days before today are checked

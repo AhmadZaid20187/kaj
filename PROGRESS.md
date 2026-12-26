@@ -20,11 +20,12 @@ Kaj is a personal task and plan tracker. Users will add tasks and group them in 
 - Daily tasks, part 1: the Daily page shows today's list with a tick box, an optional time and note, and "2 of 5 done" with a progress bar. A tick is saved for the day on the page (today or yesterday), and the count is always worked out, never saved.
 - Daily tasks, part 2: the Overview page shows how many daily tasks are done today, the ones missed yesterday with a tick box, and the ones missed on the 6 days before that. A task is never missed before its start date, and all of it is worked out from the ticks.
 - The Daily page looks like a notebook page, in white and blue: the times on the left, a thin line, a "now" marker in Dhaka time, and a line through done tasks. The Overview keeps its cards.
+- Month calendar on the Daily page: green, amber and red days with a sign show what was done or skipped, and every past day can be opened. The day and the month are in the page address. Today can be changed, yesterday can only be ticked, and older days are read-only. All of it is worked out from the ticks, never saved.
 - Bangla, stage 1: a BN / EN switch, remembered in a cookie, with Bangla digits and dates. The menu and the Daily page are in Bangla.
 - Bangla, stage 2: everything else is in Bangla too, with the errors from the server and from login. Fields show our own error messages, not the browser's. Bangla digits can be typed in plans. New users get the four default projects in the language they sign up with. `node scripts/check-bangla.mjs` finds missing and unused texts.
 
 ## Next
 
 - Go live: set BETTER_AUTH_URL, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on Vercel, and add the live redirect URI in the Google Cloud console
-- Daily tasks, later parts: past days, pausing and a new look
+- Daily tasks, later parts: pausing
 - Extras

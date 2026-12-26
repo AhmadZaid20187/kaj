@@ -8,7 +8,8 @@ import { formatTime } from "@/lib/daily";
 
 // A daily task as a plain row, on the Daily page: the time, the rail, the tick box,
 // then the title and note. hasTimeColumn keeps a task without a time in line with
-// the ones that have one.
+// the ones that have one. Without onTick the tick box is read-only, and without onEdit
+// and onDelete there are no buttons.
 export default function DailyRow({ task, hasTimeColumn, onTick, onEdit, onDelete }) {
   const { language, t } = useLanguage();
   const { title, note, time, isDone } = task;
@@ -38,26 +39,28 @@ export default function DailyRow({ task, hasTimeColumn, onTick, onEdit, onDelete
         {note && <p className="text-sm whitespace-pre-line wrap-anywhere text-muted">{note}</p>}
       </div>
 
-      <div className="daily-actions flex h-11 shrink-0 items-center">
-        <Button
-          isIconOnly
-          size="sm"
-          variant="ghost"
-          aria-label={t("Edit {title}", { title })}
-          onPress={() => onEdit(task)}
-        >
-          <Pencil aria-hidden="true" className="size-4" />
-        </Button>
-        <Button
-          isIconOnly
-          size="sm"
-          variant="ghost"
-          aria-label={t("Delete {title}", { title })}
-          onPress={() => onDelete(task)}
-        >
-          <Trash2 aria-hidden="true" className="size-4" />
-        </Button>
-      </div>
+      {onEdit && (
+        <div className="daily-actions flex h-11 shrink-0 items-center">
+          <Button
+            isIconOnly
+            size="sm"
+            variant="ghost"
+            aria-label={t("Edit {title}", { title })}
+            onPress={() => onEdit(task)}
+          >
+            <Pencil aria-hidden="true" className="size-4" />
+          </Button>
+          <Button
+            isIconOnly
+            size="sm"
+            variant="ghost"
+            aria-label={t("Delete {title}", { title })}
+            onPress={() => onDelete(task)}
+          >
+            <Trash2 aria-hidden="true" className="size-4" />
+          </Button>
+        </div>
+      )}
     </li>
   );
 }
