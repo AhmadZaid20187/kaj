@@ -1,0 +1,27 @@
+import "server-only";
+import { cache } from "react";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { client } from "@/lib/db";
+
+// The current session ({ user, session }), or null when signed out.
+// cache() means a layout and its page share one lookup per request.
+export const getSession = cache(async () => {
+  const requestHeaders = await headers();
+  await client.connect(); // recovers if an earlier connection failed (see db.js)
+  return auth.api.getSession({ headers: requestHeaders });
+});
+
+// For the pages where people log in
+export async function redirectIfLoggedIn() {
+  const session = await getSession();
+  if (session) redirect("/dashboard");
+}
+
+// The signed-in user, or a redirect to /login. Call this in every private page.
+export async function requireUser() {
+  const session = await getSession();
+  if (!session) redirect("/login");
+  return session.user;
+}
