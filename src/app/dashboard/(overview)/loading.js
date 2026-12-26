@@ -26,6 +26,12 @@ export default function OverviewLoading() {
           <Skeleton key={index} className="h-20 rounded-2xl" />
         ))}
       </div>
+      <Skeleton className="mt-8 h-7 w-20 rounded-lg" />
+      <div className="mt-3 flex flex-col gap-3">
+        {Array.from({ length: 2 }, (_, index) => (
+          <Skeleton key={index} className="h-44 rounded-2xl" />
+        ))}
+      </div>
       <Skeleton className="mt-8 h-7 w-56 max-w-full rounded-lg" />
       <Skeleton className="mt-3 h-64 rounded-2xl" />
     </div>

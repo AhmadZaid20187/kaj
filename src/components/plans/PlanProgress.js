@@ -16,12 +16,14 @@ const STATUSES = {
   onTrack: { label: markText("On track"), icon: CircleCheck, textClass: "text-green-700" },
 };
 
-// "7 of 12 books", the percent, the bar and the status in words
+// What is done and, while the plan runs, how much of its time has passed: each with its
+// percent and a bar. Then the status in words.
 export default function PlanProgress({ plan }) {
   const { language, t } = useLanguage();
-  const { title, percent, planned, status } = plan;
+  const { title, percent, planned, daysLeft, status } = plan;
   const { label, icon: Icon, textClass } = STATUSES[status];
   const percentText = `${formatNumber(percent, language)}%`;
+  const plannedText = `${formatNumber(planned, language)}%`;
 
   return (
     <div className="text-sm">
@@ -40,15 +42,34 @@ export default function PlanProgress({ plan }) {
           <ProgressBar.Fill />
         </ProgressBar.Track>
       </ProgressBar>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <p className={`flex items-center gap-1.5 font-medium ${textClass}`}>
-          <Icon aria-hidden="true" className="size-4 shrink-0" />
-          {t(label)}
-        </p>
-        {(status === "behind" || status === "onTrack") && (
-          <p className="text-muted">{t("Planned by today: {percent}%", { percent: planned })}</p>
-        )}
-      </div>
+
+      {daysLeft !== null && (
+        <>
+          <div className="mt-3 flex items-baseline justify-between gap-3 text-muted">
+            <p className="min-w-0">
+              {daysLeft === 1
+                ? t("Time passed, last day")
+                : t("Time passed, {count} days left", { count: daysLeft })}
+            </p>
+            <p className="tabular-nums">{plannedText}</p>
+          </div>
+          <ProgressBar
+            aria-label={t("Time passed of {title}", { title })}
+            value={planned}
+            valueLabel={plannedText}
+            className="mt-1.5"
+          >
+            <ProgressBar.Track className="h-1">
+              <ProgressBar.Fill className="bg-muted" />
+            </ProgressBar.Track>
+          </ProgressBar>
+        </>
+      )}
+
+      <p className={`mt-3 flex items-center gap-1.5 font-medium ${textClass}`}>
+        <Icon aria-hidden="true" className="size-4 shrink-0" />
+        {t(label)}
+      </p>
     </div>
   );
 }

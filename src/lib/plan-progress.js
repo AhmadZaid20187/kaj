@@ -28,11 +28,18 @@ function getStatus({ startDate, endDate, target }, percent, planned, today) {
   return "onTrack";
 }
 
-// plan needs startDate, endDate, done and target
+// plan needs startDate, endDate, done and target. daysLeft counts today, so it is 1 on
+// the last day. It is null before the plan starts and after it ends.
 export function getProgress(plan, today) {
   const percent = getPercent(plan.done, plan.target);
   const planned = getPlannedPercent(plan, today);
-  return { percent, planned, status: getStatus(plan, percent, planned, today) };
+  const isRunning = plan.startDate <= today && today <= plan.endDate;
+  return {
+    percent,
+    planned,
+    daysLeft: isRunning ? countDays(today, plan.endDate) : null,
+    status: getStatus(plan, percent, planned, today),
+  };
 }
 
 // The points of the progress chart: [{ date, planned, achieved }]. achieved is null

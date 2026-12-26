@@ -52,7 +52,7 @@ export default async function OverviewPage() {
   const user = await requireUser();
   const t = await getT();
   const [overview, daily] = await Promise.all([getOverview(), getDailyOverview()]);
-  const { today, hasTasks, hasPlans, lateCount, todayCount, dueTasks, days, activePlans } = overview;
+  const { today, hasTasks, lateCount, todayCount, dueTasks, days, plans } = overview;
   const dueCount = lateCount + todayCount;
 
   return (
@@ -99,30 +99,25 @@ export default async function OverviewPage() {
         )}
       </Section>
 
-      <Section title={t("Finished tasks, last 14 days")}>
-        <div className="rounded-2xl bg-surface p-4 sm:p-5">
-          <FinishedChart days={days} />
-        </div>
-      </Section>
-
-      <Section
-        title={t("Active plans")}
-        link={hasPlans && { href: "/dashboard/plans", text: t("See all plans") }}
-      >
-        {activePlans.length > 0 && (
-          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {activePlans.map((plan) => (
+      <Section title={t("Plans")} link={{ href: "/dashboard/plans", text: t("Open Plans") }}>
+        {plans.length > 0 ? (
+          <ul className="flex flex-col gap-3">
+            {plans.map((plan) => (
               <PlanCard key={plan.id} plan={plan} heading="h3" />
             ))}
           </ul>
-        )}
-        {activePlans.length === 0 && hasPlans && <EmptyBox text={t("No plans are active today.")} />}
-        {!hasPlans && (
+        ) : (
           <EmptyBox
             text={t("You have no plans yet.")}
             link={{ href: "/dashboard/plans", text: t("Add your first plan") }}
           />
         )}
+      </Section>
+
+      <Section title={t("Finished tasks, last 14 days")}>
+        <div className="rounded-2xl bg-surface p-4 sm:p-5">
+          <FinishedChart days={days} />
+        </div>
       </Section>
     </>
   );

@@ -49,13 +49,13 @@ export function formatAmount(amount, unit, language) {
   return `${formatNumber(amount, language)} ${unit}`;
 }
 
-// "7 of 12 books" or "2 of 5 tasks"
+// "7 of 12 books" or "2 of 5 tasks done"
 export function formatDone({ kind, done, target, unit }, language, t) {
   const values = {
     done: formatNumber(done, language),
     target: formatNumber(target, language),
   };
   if (kind === "number") return t("{done} of {target} {unit}", { ...values, unit });
-  if (target === 1) return t("{done} of 1 task", values);
-  return t("{done} of {target} tasks", values);
+  if (target === 1) return t("{done} of 1 task done", values);
+  return t("{done} of {target} tasks done", values);
 }

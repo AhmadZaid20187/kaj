@@ -8,7 +8,6 @@ import { compareOpenTasks, toPlainTask } from "@/queries/tasks";
 
 const CHART_DAYS = 14; // the last 7 days, and the 7 before them to compare with
 const DUE_TASKS_SHOWN = 5;
-const PLANS_SHOWN = 4;
 
 const isOpen = { $in: ["todo", "doing"] };
 const sumCounts = (days) => days.reduce((sum, { count }) => sum + count, 0);
@@ -53,7 +52,6 @@ export async function getOverview() {
   return {
     today,
     hasTasks: anyTask !== null,
-    hasPlans: plans.length > 0,
     lateCount: dueTasks.filter(({ dueDate }) => dueDate < today).length,
     todayCount: dueTasks.filter(({ dueDate }) => dueDate === today).length,
     openCount,
@@ -65,9 +63,6 @@ export async function getOverview() {
       plan: planById.get(task.planId),
     })),
     days,
-    // getPlans() already has the one that ends first at the top
-    activePlans: plans
-      .filter(({ startDate, endDate }) => startDate <= today && today <= endDate)
-      .slice(0, PLANS_SHOWN),
+    plans,
   };
 }

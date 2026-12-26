@@ -144,9 +144,7 @@ const bn = {
   "{count} tasks": "{count}টি কাজ",
   "No finished tasks in these 14 days. Tick a task and it will show here.":
     "এই ১৪ দিনে কোনো কাজ শেষ হয়নি। কাজে টিক দিলে এখানে দেখা যাবে।",
-  "Active plans": "চলতি পরিকল্পনা",
-  "See all plans": "সব পরিকল্পনা দেখুন",
-  "No plans are active today.": "আজ কোনো পরিকল্পনা চলছে না।",
+  "Open Plans": "পরিকল্পনা খুলুন",
   "You have no plans yet.": "এখনো কোনো পরিকল্পনা নেই।",
   "Add your first plan": "প্রথম পরিকল্পনা যোগ করুন",
 
@@ -216,10 +214,12 @@ const bn = {
   "Add a goal for the next month, or for up to a year.":
     "আগামী এক মাস থেকে এক বছরের জন্য একটি লক্ষ্য যোগ করুন।",
   "{done} of {target} {unit}": "{target} {unit}-এর মধ্যে {done}",
-  "{done} of 1 task": "১টি কাজের মধ্যে {done}টি",
-  "{done} of {target} tasks": "{target}টি কাজের মধ্যে {done}টি",
+  "{done} of 1 task done": "১টি কাজের মধ্যে {done}টি হয়েছে",
+  "{done} of {target} tasks done": "{target}টি কাজের মধ্যে {done}টি হয়েছে",
   "Progress of {title}": "{title}: কতটা হয়েছে",
-  "Planned by today: {percent}%": "আজ পর্যন্ত হওয়ার কথা: {percent}%",
+  "Time passed, {count} days left": "সময় গেছে, আর {count} দিন আছে",
+  "Time passed, last day": "সময় গেছে, আজ শেষ দিন",
+  "Time passed of {title}": "{title}: কতটা সময় গেছে",
   Achieved: "লক্ষ্য পূরণ হয়েছে",
   "On track": "ঠিকমতো চলছে",
   Behind: "পিছিয়ে আছে",
