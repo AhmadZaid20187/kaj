@@ -5,17 +5,17 @@ import { Button, Modal } from "@heroui/react";
 import { Plus } from "lucide-react";
 import { deleteDailyTask } from "@/actions/daily";
 import DailyForm from "@/components/daily/DailyForm";
-import DailyItem from "@/components/daily/DailyItem";
+import DailyRow from "@/components/daily/DailyRow";
 import DailyProgress from "@/components/daily/DailyProgress";
+import NowMarker from "@/components/daily/NowMarker";
 import useDailyTicks from "@/components/daily/useDailyTicks";
+import useDhakaNow from "@/components/daily/useDhakaNow";
 import { useLanguage } from "@/components/language/LanguageProvider";
 import ConfirmDelete from "@/components/ui/ConfirmDelete";
-import EmptyState from "@/components/ui/EmptyState";
-import { formatDate } from "@/lib/dates";
 
 // date is the day the tasks are shown for ("YYYY-MM-DD")
 export default function DailyManager({ tasks, date }) {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const [shownTasks, handleTick] = useDailyTicks(tasks, date);
   const doneCount = shownTasks.filter(({ isDone }) => isDone).length;
 
@@ -35,41 +35,46 @@ export default function DailyManager({ tasks, date }) {
     setIsDeleteOpen(true);
   }
 
+  // The tasks with a time come first (see getDailyTasks)
+  const hasTimes = tasks.some(({ time }) => time);
+  const rows = shownTasks.map((task) => (
+    <DailyRow
+      key={task.id}
+      task={task}
+      hasTimeColumn={hasTimes}
+      onTick={handleTick}
+      onEdit={openForm}
+      onDelete={openDelete}
+    />
+  ));
+
+  // After the last task whose time has passed. Not on a page left open from an old day.
+  const now = useDhakaNow();
+  if (hasTimes && now.today === date) {
+    const passedCount = tasks.filter(({ time }) => time && time <= now.time).length;
+    rows.splice(passedCount, 0, <NowMarker key="now" time={now.time} />);
+  }
+
   return (
     <>
-      <Button className="mt-4" onPress={() => openForm(null)}>
+      {tasks.length === 0 ? (
+        <p className="mt-2 text-muted">{t("You have no daily tasks yet.")}</p>
+      ) : (
+        <>
+          <div className="mt-2">
+            <DailyProgress doneCount={doneCount} count={tasks.length} isThin />
+          </div>
+          {/* On phones a little wider than the page, to leave more room for the titles */}
+          <ul aria-label={t("Daily tasks")} className="-mx-2 mt-6 sm:mx-0">
+            {rows}
+          </ul>
+        </>
+      )}
+
+      <Button variant="ghost" className="mt-3 -ms-2 text-muted" onPress={() => openForm(null)}>
         <Plus aria-hidden="true" className="size-4" />
         {t("Add daily task")}
       </Button>
-
-      <section aria-labelledby="day-heading" className="mt-8">
-        <h2 id="day-heading" className="mb-1 text-lg font-semibold">
-          {formatDate(date, language)}
-        </h2>
-
-        {tasks.length === 0 ? (
-          <EmptyState
-            title={t("No daily tasks yet")}
-            text={t("Add something you want to do every day.")}
-          />
-        ) : (
-          <>
-            <DailyProgress doneCount={doneCount} count={tasks.length} />
-
-            <ul className="mt-4 flex flex-col gap-3">
-              {shownTasks.map((task) => (
-                <DailyItem
-                  key={task.id}
-                  task={task}
-                  onTick={handleTick}
-                  onEdit={openForm}
-                  onDelete={openDelete}
-                />
-              ))}
-            </ul>
-          </>
-        )}
-      </section>
 
       <Modal.Backdrop isOpen={isFormOpen} onOpenChange={setIsFormOpen}>
         <Modal.Container>

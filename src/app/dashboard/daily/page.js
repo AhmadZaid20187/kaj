@@ -1,6 +1,6 @@
 import DailyManager from "@/components/daily/DailyManager";
-import { getDhakaToday } from "@/lib/dates";
-import { getT } from "@/lib/language";
+import { formatDate, getDhakaToday } from "@/lib/dates";
+import { getLanguage, getT } from "@/lib/language";
 import { requireUser } from "@/lib/session";
 import { getDailyTasks } from "@/queries/daily";
 
@@ -11,15 +11,14 @@ export async function generateMetadata() {
 
 export default async function DailyPage() {
   await requireUser();
-  const t = await getT();
+  const language = await getLanguage();
   const date = getDhakaToday();
   const tasks = await getDailyTasks(date);
 
   return (
-    <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t("Daily")}</h1>
-      <p className="mt-1 text-muted">{t("What you do every day.")}</p>
+    <div className="mx-auto max-w-2xl">
+      <h1 className="text-3xl font-semibold tracking-tight">{formatDate(date, language)}</h1>
       <DailyManager tasks={tasks} date={date} />
-    </>
+    </div>
   );
 }

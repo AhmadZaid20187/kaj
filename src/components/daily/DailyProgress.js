@@ -3,8 +3,9 @@
 import { ProgressBar } from "@heroui/react";
 import { useLanguage } from "@/components/language/LanguageProvider";
 
-// "2 of 5 done" with a thin bar. count must be above 0.
-export default function DailyProgress({ doneCount, count }) {
+// "2 of 5 done" with a bar. count must be above 0.
+// isThin makes the bar a thin line, as on the Daily page.
+export default function DailyProgress({ doneCount, count, isThin = false }) {
   const { t } = useLanguage();
   const text = t("{done} of {count} done", { done: doneCount, count });
 
@@ -20,7 +21,7 @@ export default function DailyProgress({ doneCount, count }) {
         size="sm"
         className="mt-2"
       >
-        <ProgressBar.Track>
+        <ProgressBar.Track className={isThin ? "h-0.5" : ""}>
           <ProgressBar.Fill />
         </ProgressBar.Track>
       </ProgressBar>
