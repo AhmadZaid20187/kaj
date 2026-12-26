@@ -2,8 +2,10 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Skeleton } from "@heroui/react";
 import { ChartColumn, Goal, ListChecks } from "lucide-react";
+import TryDemo from "@/components/demo/TryDemo";
 import LanguageSwitch from "@/components/language/LanguageSwitch";
 import Logo from "@/components/ui/Logo";
+import { getDemoLogin, isDemoUser } from "@/lib/demo";
 import { markText } from "@/lib/i18n";
 import { getT } from "@/lib/language";
 import { getSession } from "@/lib/session";
@@ -26,9 +28,15 @@ const FEATURES = [
   },
 ];
 
+// Demo visitors still get the links to sign up and log in
+async function isLoggedIn() {
+  const session = await getSession();
+  return session !== null && !isDemoUser(session.user);
+}
+
 async function HeaderLinks() {
   const t = await getT();
-  if (await getSession()) {
+  if (await isLoggedIn()) {
     return (
       <Link href="/dashboard" className="button button--primary">
         {t("Go to dashboard")}
@@ -51,7 +59,7 @@ async function HeaderLinks() {
 // Checking the session takes a moment, so the rest of the page doesn't wait for it
 async function HeroLinks() {
   const t = await getT();
-  if (await getSession()) {
+  if (await isLoggedIn()) {
     return (
       <Link href="/dashboard" className="button button--primary button--lg">
         {t("Go to dashboard")}
@@ -66,6 +74,7 @@ async function HeroLinks() {
       <Link href="/login" className="button button--tertiary button--lg">
         {t("Log in")}
       </Link>
+      {getDemoLogin() && <TryDemo size="lg" />}
     </>
   );
 }

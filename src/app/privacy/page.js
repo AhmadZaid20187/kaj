@@ -85,6 +85,9 @@ export default async function PrivacyPage() {
             <Item name={t("Your logins:")}>
               {t("for each login, the time, your IP address and the type of browser and device.")}
             </Item>
+            <Item name={t("Demo visits:")}>
+              {t("opening the demo is saved as a login to the shared demo account, with your IP address and type of browser. Other demo visitors can't see it.")}
+            </Item>
             <Item name={t("Tries:")}>
               {t("a short count of requests from an IP address, for example when logging in. It stops people from guessing passwords.")}
             </Item>

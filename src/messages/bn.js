@@ -448,6 +448,11 @@ const bn = {
     "আপনি {minutes} মিনিটের বেশি আগে লগ ইন করেছেন। আবার লগ ইন করে অ্যাকাউন্ট মুছুন।",
   "This is a read-only demo. Sign up to add your own tasks.":
     "এই ডেমো শুধু দেখার জন্য। নিজের কাজ যোগ করতে অ্যাকাউন্ট খুলুন।",
+  "The demo isn't available right now. Please try again later.":
+    "ডেমো এখন খোলা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
+  "Try demo": "ডেমো দেখুন",
+  Demo: "ডেমো",
+  "Sample data, only to look at": "নমুনা তথ্য, শুধু দেখার জন্য",
   "Shared demo account": "সবার জন্য ডেমো অ্যাকাউন্ট",
   "You are logged out. Log in and try again.":
     "আপনি লগ আউট হয়ে গেছেন। লগ ইন করে আবার চেষ্টা করুন।",
@@ -526,6 +531,9 @@ const bn = {
   "Your logins:": "আপনার লগ ইন:",
   "for each login, the time, your IP address and the type of browser and device.":
     "প্রতিবার লগ ইনের সময়, আপনার আইপি ঠিকানা, এবং ব্রাউজার ও ডিভাইসের ধরন।",
+  "Demo visits:": "ডেমো দেখা:",
+  "opening the demo is saved as a login to the shared demo account, with your IP address and type of browser. Other demo visitors can't see it.":
+    "ডেমো খুললে সবার জন্য রাখা ডেমো অ্যাকাউন্টে একটি লগ ইন হিসেবে তা সেভ হয়, সাথে আপনার IP ঠিকানা ও ব্রাউজারের ধরন থাকে। ডেমোর অন্য দর্শকেরা তা দেখতে পান না।",
   "Tries:": "চেষ্টার সংখ্যা:",
   "a short count of requests from an IP address, for example when logging in. It stops people from guessing passwords.":
     "একটি আইপি ঠিকানা থেকে অল্প সময়ে কতবার চেষ্টা হয়েছে, যেমন লগ ইনের সময়। এতে কেউ আন্দাজে পাসওয়ার্ড বের করতে পারে না।",
