@@ -6,6 +6,7 @@ import { PROJECT_COLORS, PROJECT_ICONS, PROJECT_NAME_MAX } from "@/lib/projects"
 import { getProjectsCollection } from "@/lib/projects-db";
 import { refreshPages } from "@/lib/refresh-pages";
 import { requireUser } from "@/lib/session";
+import { getTasksCollection } from "@/lib/tasks-db";
 import { idSchema } from "@/lib/validation";
 
 // Zod drops unknown fields, so a userId sent by the browser is never used.
@@ -82,10 +83,21 @@ export async function deleteProject(id) {
   const parsed = projectId.safeParse(id);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
+  const _id = new ObjectId(parsed.data);
   try {
+    // A project in use can't be deleted, so no task loses its project
+    const tasks = await getTasksCollection();
+    const taskCount = await tasks.countDocuments({ userId: user.id, projectId: _id });
+    if (taskCount > 0) {
+      const [count, them] = taskCount === 1 ? ["1 task", "it"] : [`${taskCount} tasks`, "them"];
+      return {
+        error: `This project has ${count}, so it can't be deleted. Move ${them} to another project or delete ${them} first.`,
+      };
+    }
+
     const collection = await getProjectsCollection();
     // Deleting one that is already gone counts as done
-    await collection.deleteOne({ _id: new ObjectId(parsed.data), userId: user.id });
+    await collection.deleteOne({ _id, userId: user.id });
   } catch (error) {
     console.error("Deleting a project failed:", error);
     return { error: "Couldn't delete the project. Please try again." };

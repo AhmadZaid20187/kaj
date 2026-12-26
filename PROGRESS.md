@@ -10,10 +10,10 @@ Kaj is a personal task and plan tracker. Users will add tasks and group them in 
 - Database and login: MongoDB, register, log in and log out with email and password, and a simple private dashboard page
 - Dashboard layout: logo and icon, sidebar, phone menu, top bar with a user menu, and empty Overview, Tasks, Plans, Projects and Settings pages
 - Projects: add, edit and delete projects with a name, icon and color, and four default projects for new users
+- Tasks: add, edit, tick and delete tasks with a status, priority, project, due date and note. The day a task is done is saved for the charts. A project that has tasks can't be deleted.
 
 ## Next
 
-- Tasks (note for step 5: a project that has tasks must not be deleted)
 - Plans and goals with charts
 - Filters
 - Overview

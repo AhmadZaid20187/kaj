@@ -1,0 +1,140 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import {
+  Button, FieldError, Form, Input, Label, Modal, Spinner, TextArea, TextField, toast,
+} from "@heroui/react";
+import { createTask, updateTask } from "@/actions/tasks";
+import SelectField from "@/components/ui/SelectField";
+import { MAX_DATE, MIN_DATE, isValidDate } from "@/lib/dates";
+import { TASK_NOTE_MAX, TASK_PRIORITIES, TASK_STATUSES, TASK_TITLE_MAX } from "@/lib/tasks";
+
+const toOptions = (choices) => Object.entries(choices).map(([id, label]) => ({ id, label }));
+
+const NO_PROJECT = "none"; // a list choice needs an id, so null can't be used
+
+// The inside of the add/edit modal. With a task it edits, without it adds.
+export default function TaskForm({ task, projects, onClose }) {
+  const [title, setTitle] = useState(task?.title ?? "");
+  const [status, setStatus] = useState(task?.status ?? "todo");
+  const [priority, setPriority] = useState(task?.priority ?? "medium");
+  const [projectId, setProjectId] = useState(task?.project?.id ?? NO_PROJECT);
+  const [dueDate, setDueDate] = useState(task?.dueDate ?? "");
+  const [note, setNote] = useState(task?.note ?? "");
+  const [error, setError] = useState("");
+  const [isPending, startTransition] = useTransition();
+
+  const projectOptions = [
+    { id: NO_PROJECT, label: "No project" },
+    ...projects.map(({ id, name }) => ({ id, label: name })),
+  ];
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (isPending) return;
+    setError("");
+
+    startTransition(async () => {
+      try {
+        const input = {
+          title,
+          status,
+          priority,
+          projectId: projectId === NO_PROJECT ? null : projectId,
+          dueDate: dueDate || null,
+          note,
+        };
+        const result = task ? await updateTask({ id: task.id, ...input }) : await createTask(input);
+        if (result?.error) {
+          setError(result.error);
+          return;
+        }
+        toast.success(task ? "Task saved." : "Task added.");
+        onClose();
+      } catch {
+        setError("Couldn't reach Kaj. Check your internet and try again.");
+      }
+    });
+  }
+
+  return (
+    <Form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
+      <Modal.Header>
+        <Modal.Heading>{task ? "Edit task" : "New task"}</Modal.Heading>
+      </Modal.Header>
+
+      <Modal.Body className="flex flex-col gap-4 p-1">
+        <TextField
+          value={title}
+          onChange={setTitle}
+          isRequired
+          fullWidth
+          autoFocus
+          autoComplete="off"
+          maxLength={TASK_TITLE_MAX}
+          validate={(value) => (value && !value.trim() ? "Enter a title." : null)}
+        >
+          <Label>Title</Label>
+          <Input variant="secondary" />
+          <FieldError />
+        </TextField>
+
+        <div className="grid grid-cols-2 gap-4">
+          <SelectField
+            label="Status"
+            value={status}
+            onChange={setStatus}
+            options={toOptions(TASK_STATUSES)}
+          />
+          <SelectField
+            label="Priority"
+            value={priority}
+            onChange={setPriority}
+            options={toOptions(TASK_PRIORITIES)}
+          />
+        </div>
+
+        <SelectField
+          label="Project"
+          value={projectId}
+          onChange={setProjectId}
+          options={projectOptions}
+        />
+
+        <TextField
+          type="date"
+          value={dueDate}
+          onChange={setDueDate}
+          fullWidth
+          validate={(value) => (value && !isValidDate(value) ? "Choose a valid date." : null)}
+        >
+          <Label>Due date (optional)</Label>
+          <Input variant="secondary" min={MIN_DATE} max={MAX_DATE} />
+          <FieldError />
+        </TextField>
+
+        <TextField value={note} onChange={setNote} fullWidth maxLength={TASK_NOTE_MAX}>
+          <Label>Note (optional)</Label>
+          <TextArea variant="secondary" rows={3} />
+        </TextField>
+      </Modal.Body>
+
+      {/* Outside the scrolling part, so it is always seen */}
+      {error && (
+        <p role="alert" className="pt-3 text-sm text-danger">
+          {error}
+        </p>
+      )}
+
+      <Modal.Footer>
+        <Button variant="tertiary" isDisabled={isPending} onPress={onClose}>
+          Cancel
+        </Button>
+        <Button type="submit" isPending={isPending}>
+          {isPending && <Spinner color="current" size="sm" />}
+          {task ? "Save" : "Add task"}
+        </Button>
+      </Modal.Footer>
+    </Form>
+  );
+}
