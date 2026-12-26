@@ -23,6 +23,7 @@ Kaj is a personal task and plan tracker. Users will add tasks and group them in 
 - Month calendar on the Daily page: green, amber and red days with a sign show what was done or skipped, and every past day can be opened. The day and the month are in the page address. Today can be changed, yesterday can only be ticked, and older days are read-only. All of it is worked out from the ticks, never saved.
 - Bangla, stage 1: a BN / EN switch, remembered in a cookie, with Bangla digits and dates. The menu and the Daily page are in Bangla.
 - Bangla, stage 2: everything else is in Bangla too, with the errors from the server and from login. Fields show our own error messages, not the browser's. Bangla digits can be typed in plans. New users get the four default projects in the language they sign up with. `node scripts/check-bangla.mjs` finds missing and unused texts.
+- Plans with a checklist: the tasks of a plan are written in the new plan form (up to 50, saved with the plan in one transaction), and its page shows them as one list to tick, edit and add to. The Overview shows every plan under "Today and late". Each plan has a bar for what is done and a thin gray one for the time that has passed, with the days left.
 
 ## Next
 

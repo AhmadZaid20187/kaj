@@ -10,10 +10,13 @@ and see how far you are.
 - **Daily tasks:** things you do every day, with an optional time and note. Tick them for today and see
   how many are done.
 - **Projects:** new accounts start with 4, and you can add your own with an icon and color.
-- **Plans:** a goal reached by finishing tasks, or by adding up a number such as km or pages. Each plan
-  shows if you are on track or behind, with a chart of the planned and the real progress.
+- **Plans:** a goal reached by finishing tasks, or by adding up a number such as km or pages. Write the
+  tasks while making the plan, and tick them in a checklist on its page. Each plan shows how much is
+  done, how much of its time has passed, and if you are on track or behind, with a chart of the planned
+  and the real progress.
 - **Overview:** your daily tasks with the ones you missed in the last 7 days, what is due today and what
-  is late, a chart of the tasks finished in the last 14 days, and your active plans.
+  is late, a chart of the tasks finished in the last 14 days, and all your plans with their
+  progress.
 - **Account:** sign up and log in with email and password or with Google, connect Google later, change
   your name and password, or delete your account with all its data.
 - **Bangla and English:** a BN / EN switch on every page, with Bangla digits and dates. The choice is
