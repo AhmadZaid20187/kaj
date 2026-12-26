@@ -3,22 +3,25 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@heroui/react";
+import { useLanguage } from "@/components/language/LanguageProvider";
 
 // Used by the error.js files. link is where to go when trying again doesn't help.
 export default function ErrorMessage({ error, retry, link }) {
+  const { t } = useLanguage();
   useEffect(() => {
     console.error(error);
   }, [error]);
 
   return (
     <div role="alert" className="mx-auto max-w-md px-4 py-16 text-center">
-      <h1 className="font-title text-2xl">Something went wrong</h1>
+      <h1 className="font-title text-2xl">{t("Something went wrong")}</h1>
       <p className="mt-2 text-muted">
-        This page couldn&apos;t be loaded. Check your internet and try again. Your saved data is not
-        affected.
+        {t(
+          "This page couldn't be loaded. Check your internet and try again. Your saved data is not affected.",
+        )}
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <Button onPress={() => retry()}>Try again</Button>
+        <Button onPress={() => retry()}>{t("Try again")}</Button>
         <Link href={link.href} className="button button--tertiary">
           {link.label}
         </Link>

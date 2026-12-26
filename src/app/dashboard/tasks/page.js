@@ -1,15 +1,20 @@
 import TasksManager from "@/components/tasks/TasksManager";
 import { getDhakaToday } from "@/lib/dates";
+import { getT } from "@/lib/language";
 import { requireUser } from "@/lib/session";
 import { parseDoneLimit, parseFilters } from "@/lib/task-filters";
 import { getTaskPlans } from "@/queries/plans";
 import { getProjects } from "@/queries/projects";
 import { getTasks } from "@/queries/tasks";
 
-export const metadata = { title: "Tasks" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Tasks") };
+}
 
 export default async function TasksPage({ searchParams }) {
   await requireUser();
+  const t = await getT();
   const params = await searchParams;
   const [projects, plans] = await Promise.all([getProjects(), getTaskPlans()]);
 
@@ -20,8 +25,8 @@ export default async function TasksPage({ searchParams }) {
 
   return (
     <>
-      <h1 className="font-title text-2xl">Tasks</h1>
-      <p className="mt-1 text-muted">Everything you need to do.</p>
+      <h1 className="font-title text-2xl">{t("Tasks")}</h1>
+      <p className="mt-1 text-muted">{t("Everything you need to do.")}</p>
       <TasksManager
         {...tasks}
         filters={filters}

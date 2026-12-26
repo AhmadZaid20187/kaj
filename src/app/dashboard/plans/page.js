@@ -1,18 +1,23 @@
 import PlansManager from "@/components/plans/PlansManager";
 import { getDhakaToday } from "@/lib/dates";
+import { getT } from "@/lib/language";
 import { requireUser } from "@/lib/session";
 import { getPlans } from "@/queries/plans";
 
-export const metadata = { title: "Plans" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Plans") };
+}
 
 export default async function PlansPage() {
   await requireUser();
+  const t = await getT();
   const plans = await getPlans();
 
   return (
     <>
-      <h1 className="font-title text-2xl">Plans</h1>
-      <p className="mt-1 text-muted">Your goals for the next months.</p>
+      <h1 className="font-title text-2xl">{t("Plans")}</h1>
+      <p className="mt-1 text-muted">{t("Your goals for the next months.")}</p>
       <PlansManager plans={plans} today={getDhakaToday()} />
     </>
   );

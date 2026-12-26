@@ -5,7 +5,6 @@ export const PASSWORD_MAX = 128;
 
 // Someone without a password must have logged in this recently to delete their account
 export const FRESH_LOGIN_MINUTES = 10;
-export const LOGIN_TOO_OLD = `You logged in more than ${FRESH_LOGIN_MINUTES} minutes ago. Log in again, then delete your account.`;
 
 // "a@b.co" and longer. Shows the password box on the login page.
 export function isFullEmail(text) {

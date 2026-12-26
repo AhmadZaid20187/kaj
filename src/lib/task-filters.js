@@ -1,16 +1,17 @@
 // The filters of the Tasks page. They are kept in the page address, like
 // ?q=report&status=doing&due=week. No database code here, so both the browser
 // and the server can use it.
+import { markText } from "@/lib/i18n";
 import { TASK_PRIORITIES, TASK_STATUSES } from "@/lib/tasks";
 
 export const SEARCH_MAX = 100;
 export const NO_FILTERS = { q: "", status: "", priority: "", project: "", due: "" };
 export const NO_PROJECT = "none";
 export const DUE_CHOICES = {
-  late: "Late",
-  today: "Today",
-  week: "Next 7 days",
-  none: "No due date",
+  late: markText("Late"),
+  today: markText("Today"),
+  week: markText("Next 7 days"),
+  none: markText("No due date"),
 };
 
 // The Done list shows this many tasks, and "Show more" adds the same number again

@@ -4,12 +4,14 @@ import { useEffect, useRef } from "react";
 import DailyItem from "@/components/daily/DailyItem";
 import DailyProgress from "@/components/daily/DailyProgress";
 import useDailyTicks from "@/components/daily/useDailyTicks";
+import { useLanguage } from "@/components/language/LanguageProvider";
 import { formatShortDate } from "@/lib/dates";
 
 const NO_TASKS = []; // the same list on every render
 
 // The daily tasks on the Overview page. The props come from getDailyOverview().
 export default function DailySummary({ yesterday, count, doneCount, missedDays }) {
+  const { language, t } = useLanguage();
   const missedYesterday = missedDays.find(({ date }) => date === yesterday)?.tasks ?? NO_TASKS;
   const earlierDays = missedDays.filter(({ date }) => date !== yesterday);
   const [shownTasks, saveTick] = useDailyTicks(missedYesterday, yesterday);
@@ -39,16 +41,16 @@ export default function DailySummary({ yesterday, count, doneCount, missedDays }
   }, [missedYesterday]);
 
   return (
-    <div ref={boxRef} tabIndex={-1} role="group" aria-label="Daily tasks" className="outline-none">
+    <div ref={boxRef} tabIndex={-1} role="group" aria-label={t("Daily tasks")} className="outline-none">
       <div className="rounded-2xl bg-surface p-4">
-        <h3 className="font-medium">Today</h3>
+        <h3 className="font-medium">{t("Today")}</h3>
         <DailyProgress doneCount={doneCount} count={count} />
       </div>
 
       {shownTasks.length > 0 && (
         <>
           <h3 id="missed-yesterday" className="mt-5 font-medium">
-            Not done yesterday
+            {t("Not done yesterday")}
           </h3>
           <ul ref={listRef} aria-labelledby="missed-yesterday" className="mt-2 rounded-2xl bg-surface p-2">
             {shownTasks.map((task) => (
@@ -66,7 +68,7 @@ export default function DailySummary({ yesterday, count, doneCount, missedDays }
       {earlierDays.length > 0 && (
         <>
           <h3 id="missed-earlier" className="mt-5 font-medium">
-            Not done on earlier days
+            {t("Not done on earlier days")}
           </h3>
           <ul
             aria-labelledby="missed-earlier"
@@ -74,7 +76,12 @@ export default function DailySummary({ yesterday, count, doneCount, missedDays }
           >
             {earlierDays.map(({ date, tasks }) => (
               <li key={date} className="flex gap-3">
-                <span className="w-14 shrink-0 font-medium">{formatShortDate(date)}</span>
+                {/* The Bangla names of the months are longer */}
+                <span
+                  className={`shrink-0 font-medium ${language === "bn" ? "w-24" : "w-14"}`}
+                >
+                  {formatShortDate(date, language)}
+                </span>
                 <span className="min-w-0 wrap-anywhere text-muted">
                   {tasks.map(({ title }) => title).join(", ")}
                 </span>

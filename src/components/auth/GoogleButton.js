@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { Button, Spinner } from "@heroui/react";
+import { useLanguage } from "@/components/language/LanguageProvider";
 import { authClient } from "@/lib/auth-client";
-import { getAuthError } from "@/lib/auth-errors";
+import { getAuthErrorCode, getAuthMessage } from "@/lib/auth-errors";
 
 function GoogleLogo() {
   return (
@@ -19,7 +20,8 @@ function GoogleLogo() {
 // Goes to Google and comes back to callbackURL, or to errorCallbackURL with
 // ?error=... in the address. With connect it adds Google to the open account.
 export default function GoogleButton({ connect = false, callbackURL, errorCallbackURL, children, ...props }) {
-  const [error, setError] = useState("");
+  const { t } = useLanguage();
+  const [errorCode, setErrorCode] = useState("");
   const [isPending, setIsPending] = useState(false);
 
   // The browser's back button can bring the page back as it was, still loading
@@ -30,15 +32,15 @@ export default function GoogleButton({ connect = false, callbackURL, errorCallba
   }, []);
 
   async function openGoogle() {
-    setError("");
+    setErrorCode("");
     setIsPending(true);
     const options = { provider: "google", callbackURL, errorCallbackURL };
-    const message = await getAuthError(
+    const code = await getAuthErrorCode(
       connect ? authClient.linkSocial(options) : authClient.signIn.social(options),
     );
     // Without an error the button stays in its loading state until Google opens
-    if (message) {
-      setError(message);
+    if (code) {
+      setErrorCode(code);
       setIsPending(false);
     }
   }
@@ -46,12 +48,12 @@ export default function GoogleButton({ connect = false, callbackURL, errorCallba
   return (
     <div className="flex flex-col gap-2">
       <Button variant="outline" isPending={isPending} onPress={openGoogle} {...props}>
-        {isPending ? <Spinner color="current" size="sm" /> : <GoogleLogo />}
+        {isPending ? <Spinner color="current" size="sm" aria-label={t("Loading")} /> : <GoogleLogo />}
         {children}
       </Button>
-      {error && (
+      {errorCode && (
         <p role="alert" className="text-sm text-danger">
-          {error}
+          {getAuthMessage(errorCode, t)}
         </p>
       )}
     </div>

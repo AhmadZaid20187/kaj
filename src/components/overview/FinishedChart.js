@@ -1,29 +1,33 @@
 "use client";
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useLanguage } from "@/components/language/LanguageProvider";
 import { formatDate, formatShortDate } from "@/lib/dates";
+import { formatNumber } from "@/lib/i18n";
 
 const TICK = { fill: "var(--muted)", fontSize: 12 };
 
-const formatCount = (count) => `${count} ${count === 1 ? "task" : "tasks"}`;
+const formatCount = (count, t) => (count === 1 ? t("1 task") : t("{count} tasks", { count }));
 
 function DayTooltip({ active, payload }) {
+  const { language, t } = useLanguage();
   if (!active || !payload?.length) return null;
   const { date, count } = payload[0].payload;
   return (
     <div className="w-max rounded-xl border bg-overlay px-3 py-2 text-sm">
-      <p className="text-muted">{formatDate(date)}</p>
-      <p className="font-medium">{formatCount(count)}</p>
+      <p className="text-muted">{formatDate(date, language)}</p>
+      <p className="font-medium">{formatCount(count, t)}</p>
     </div>
   );
 }
 
 // days: [{ date, count }], one for each day
 export default function FinishedChart({ days }) {
+  const { language, t } = useLanguage();
   if (days.every(({ count }) => count === 0)) {
     return (
       <p className="flex min-h-40 items-center justify-center text-center text-sm text-muted">
-        No finished tasks in these 14 days. Tick a task and it will show here.
+        {t("No finished tasks in these 14 days. Tick a task and it will show here.")}
       </p>
     );
   }
@@ -35,12 +39,12 @@ export default function FinishedChart({ days }) {
           <BarChart
             data={days}
             margin={{ top: 4, right: 0, bottom: 0, left: 0 }}
-            title="Finished tasks by day"
+            title={t("Finished tasks by day")}
           >
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis
               dataKey="date"
-              tickFormatter={formatShortDate}
+              tickFormatter={(date) => formatShortDate(date, language)}
               tick={TICK}
               tickLine={false}
               axisLine={{ stroke: "var(--border)" }}
@@ -49,6 +53,7 @@ export default function FinishedChart({ days }) {
             />
             <YAxis
               allowDecimals={false}
+              tickFormatter={(count) => formatNumber(count, language)}
               tick={TICK}
               tickLine={false}
               axisLine={false}
@@ -63,18 +68,18 @@ export default function FinishedChart({ days }) {
       {/* The same numbers for screen readers */}
       <div className="sr-only">
         <table>
-          <caption>Finished tasks by day</caption>
+          <caption>{t("Finished tasks by day")}</caption>
           <thead>
             <tr>
-              <th scope="col">Date</th>
-              <th scope="col">Finished tasks</th>
+              <th scope="col">{t("Date")}</th>
+              <th scope="col">{t("Finished tasks")}</th>
             </tr>
           </thead>
           <tbody>
             {days.map(({ date, count }) => (
               <tr key={date}>
-                <th scope="row">{formatDate(date)}</th>
-                <td>{count}</td>
+                <th scope="row">{formatDate(date, language)}</th>
+                <td>{formatNumber(count, language)}</td>
               </tr>
             ))}
           </tbody>

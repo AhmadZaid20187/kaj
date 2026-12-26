@@ -3,23 +3,28 @@
 import {
   CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
+import { useLanguage } from "@/components/language/LanguageProvider";
 import { formatDate, formatShortDate } from "@/lib/dates";
+import { formatNumber, markText } from "@/lib/i18n";
 
 // Different line styles too, so the lines can be told apart without the colors
 const SERIES = [
-  { key: "achieved", name: "Achieved", color: "var(--accent)" },
-  { key: "planned", name: "Planned", color: "var(--muted)", dash: "6 4" },
+  { key: "achieved", name: markText("Achieved|chart"), color: "var(--accent)" },
+  { key: "planned", name: markText("Planned"), color: "var(--muted)", dash: "6 4" },
 ];
 
 const TICK = { fill: "var(--muted)", fontSize: 12 };
 
 const toTime = (date) => Date.parse(`${date}T00:00:00Z`);
 const toDate = (time) => new Date(time).toISOString().slice(0, 10);
-const formatPercent = (percent) => (percent === null ? "Not yet" : `${percent}%`);
+const formatPercent = (percent, language) => `${formatNumber(percent, language)}%`;
+// No amount after today
+const getPercentText = (percent, language, t) =>
+  percent === null ? t("Not yet") : formatPercent(percent, language);
 
 // The first point is the evening before the plan starts, when both lines are at 0%
-const getPointName = (point, startDate) =>
-  point.date < startDate ? "Before the start" : formatDate(point.date);
+const getPointName = (point, startDate, language, t) =>
+  point.date < startDate ? t("Before the start") : formatDate(point.date, language);
 
 function LineSample({ color, dash }) {
   return (
@@ -30,16 +35,19 @@ function LineSample({ color, dash }) {
 }
 
 function PointTooltip({ active, payload, startDate }) {
+  const { language, t } = useLanguage();
   if (!active || !payload?.length) return null;
   const point = payload[0].payload;
   return (
     <div className="w-max rounded-xl border bg-overlay px-3 py-2 text-sm">
-      <p className="mb-1 text-muted">{getPointName(point, startDate)}</p>
+      <p className="mb-1 text-muted">{getPointName(point, startDate, language, t)}</p>
       {SERIES.map(({ key, name, color, dash }) => (
         <p key={key} className="flex items-center gap-2">
           <LineSample color={color} dash={dash} />
-          {name}
-          <span className="ms-auto ps-3 font-medium tabular-nums">{formatPercent(point[key])}</span>
+          {t(name)}
+          <span className="ms-auto ps-3 font-medium tabular-nums">
+            {getPercentText(point[key], language, t)}
+          </span>
         </p>
       ))}
     </div>
@@ -48,6 +56,7 @@ function PointTooltip({ active, payload, startDate }) {
 
 // points come from getChartPoints() in src/lib/plan-progress.js
 export default function ProgressChart({ points, startDate }) {
+  const { language, t } = useLanguage();
   // Real times on the axis, so the space between two dates matches the days
   const data = points.map((point) => ({ ...point, time: toTime(point.date) }));
   const lastAchieved = points.findLast(({ achieved }) => achieved !== null);
@@ -71,12 +80,12 @@ export default function ProgressChart({ points, startDate }) {
 
   return (
     <section className="mt-3 min-w-0 rounded-2xl bg-surface p-4 sm:p-5">
-      <h2 className="font-medium">Progress over time</h2>
+      <h2 className="font-medium">{t("Progress over time")}</h2>
       <ul aria-hidden="true" className="mt-2 flex gap-4 text-sm">
         {SERIES.map(({ key, name, color, dash }) => (
           <li key={key} className="flex items-center gap-2">
             <LineSample color={color} dash={dash} />
-            {name}
+            {t(name)}
           </li>
         ))}
       </ul>
@@ -86,7 +95,7 @@ export default function ProgressChart({ points, startDate }) {
           <LineChart
             data={data}
             margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
-            title="Progress over time"
+            title={t("Progress over time")}
           >
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis
@@ -94,7 +103,7 @@ export default function ProgressChart({ points, startDate }) {
               type="number"
               domain={["dataMin", "dataMax"]}
               ticks={ticks}
-              tickFormatter={(time) => formatShortDate(toDate(time))}
+              tickFormatter={(time) => formatShortDate(toDate(time), language)}
               tick={TICK}
               tickLine={false}
               axisLine={{ stroke: "var(--border)" }}
@@ -104,7 +113,7 @@ export default function ProgressChart({ points, startDate }) {
             <YAxis
               domain={[0, 100]}
               ticks={[0, 25, 50, 75, 100]}
-              tickFormatter={(percent) => `${percent}%`}
+              tickFormatter={(percent) => formatPercent(percent, language)}
               tick={TICK}
               tickLine={false}
               axisLine={false}
@@ -119,7 +128,7 @@ export default function ProgressChart({ points, startDate }) {
               <Line
                 key={key}
                 dataKey={key}
-                name={name}
+                name={t(name)}
                 stroke={color}
                 strokeWidth={2}
                 strokeDasharray={dash}
@@ -134,20 +143,20 @@ export default function ProgressChart({ points, startDate }) {
       {/* The same numbers for screen readers */}
       <div className="sr-only">
         <table>
-          <caption>Progress over time</caption>
+          <caption>{t("Progress over time")}</caption>
           <thead>
             <tr>
-              <th scope="col">Date</th>
-              <th scope="col">Achieved</th>
-              <th scope="col">Planned</th>
+              <th scope="col">{t("Date")}</th>
+              <th scope="col">{t("Achieved|chart")}</th>
+              <th scope="col">{t("Planned")}</th>
             </tr>
           </thead>
           <tbody>
             {points.map((point) => (
               <tr key={point.date}>
-                <th scope="row">{getPointName(point, startDate)}</th>
-                <td>{formatPercent(point.achieved)}</td>
-                <td>{formatPercent(point.planned)}</td>
+                <th scope="row">{getPointName(point, startDate, language, t)}</th>
+                <td>{getPercentText(point.achieved, language, t)}</td>
+                <td>{getPercentText(point.planned, language, t)}</td>
               </tr>
             ))}
           </tbody>

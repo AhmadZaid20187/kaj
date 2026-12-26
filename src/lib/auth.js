@@ -5,11 +5,11 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { client, db } from "@/lib/db";
 import { deleteUserData } from "@/lib/delete-user-data";
 import { getGoogleKeys } from "@/lib/google";
+import { getLanguage } from "@/lib/language";
 import { addDefaultProjects } from "@/lib/projects-db";
 import {
   FRESH_LOGIN_MINUTES,
   getLoginMethods,
-  LOGIN_TOO_OLD,
   PASSWORD_MAX,
   PASSWORD_MIN,
   USER_NAME_MAX,
@@ -17,11 +17,12 @@ import {
 
 const googleKeys = getGoogleKeys();
 
+// An error with a code that auth-errors.js has a message for
+const badRequest = (code) => new APIError("BAD_REQUEST", { code, message: code });
+
 function checkName(name) {
   if (typeof name !== "string" || !name.trim() || name.length > USER_NAME_MAX) {
-    throw new APIError("BAD_REQUEST", {
-      message: `Enter a name with ${USER_NAME_MAX} characters or fewer.`,
-    });
+    throw badRequest("NAME_NOT_VALID");
   }
 }
 
@@ -34,9 +35,7 @@ async function checkDelete(context) {
 
   const accounts = await context.context.internalAdapter.findAccounts(login.user.id);
   if (getLoginMethods(accounts).hasPassword) {
-    if (!context.body?.password) {
-      throw new APIError("BAD_REQUEST", { message: "Enter your password." });
-    }
+    if (!context.body?.password) throw badRequest("PASSWORD_MISSING");
     return;
   }
 
@@ -45,11 +44,11 @@ async function checkDelete(context) {
     typeof confirmEmail !== "string" ||
     confirmEmail.trim().toLowerCase() !== login.user.email.toLowerCase()
   ) {
-    throw new APIError("BAD_REQUEST", { message: "Type the email address of this account." });
+    throw badRequest("EMAIL_NOT_CONFIRMED");
   }
   const age = Date.now() - new Date(login.session.createdAt).getTime();
   if (!(age <= FRESH_LOGIN_MINUTES * 60 * 1000)) {
-    throw new APIError("BAD_REQUEST", { message: LOGIN_TOO_OLD });
+    throw badRequest("LOGIN_TOO_OLD");
   }
 }
 
@@ -123,7 +122,7 @@ export const auth = betterAuth({
         // works; scripts/add-default-projects.mjs can add the defaults later.
         after: async (user) => {
           try {
-            await addDefaultProjects(user.id);
+            await addDefaultProjects(user.id, await getLanguage());
           } catch (error) {
             console.error("Adding default projects failed:", error);
           }

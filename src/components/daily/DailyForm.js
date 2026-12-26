@@ -2,9 +2,10 @@
 
 import { useState, useTransition } from "react";
 import {
-  Button, FieldError, Form, Input, Label, Modal, Spinner, TextArea, TextField, toast,
+  Button, Form, Input, Label, Modal, Spinner, TextArea, TextField, toast,
 } from "@heroui/react";
 import { createDailyTask, updateDailyTask } from "@/actions/daily";
+import FieldMessage from "@/components/ui/FieldMessage";
 import { useLanguage } from "@/components/language/LanguageProvider";
 import { DAILY_NOTE_MAX, DAILY_TITLE_MAX, isValidTime } from "@/lib/daily";
 
@@ -59,7 +60,7 @@ export default function DailyForm({ task, onClose }) {
         >
           <Label>{t("Title")}</Label>
           <Input variant="secondary" />
-          <FieldError />
+          <FieldMessage />
         </TextField>
 
         <TextField
@@ -71,7 +72,7 @@ export default function DailyForm({ task, onClose }) {
         >
           <Label>{t("Time (optional)")}</Label>
           <Input variant="secondary" />
-          <FieldError />
+          <FieldMessage type="time" />
         </TextField>
 
         <TextField value={note} onChange={setNote} fullWidth maxLength={DAILY_NOTE_MAX}>
@@ -92,7 +93,7 @@ export default function DailyForm({ task, onClose }) {
           {t("Cancel")}
         </Button>
         <Button type="submit" isPending={isPending}>
-          {isPending && <Spinner color="current" size="sm" />}
+          {isPending && <Spinner color="current" size="sm" aria-label={t("Loading")} />}
           {task ? t("Save") : t("Add daily task")}
         </Button>
       </Modal.Footer>

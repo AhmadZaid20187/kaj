@@ -12,10 +12,14 @@ export async function generateMetadata() {
   const t = await getT();
   return {
     metadataBase: siteUrl ? new URL(siteUrl) : undefined,
-    title: { default: "Kaj: finish your tasks, reach your goals", template: `%s | ${t("Kaj")}` },
+    title: {
+      default: t("Kaj: finish your tasks, reach your goals"),
+      template: `%s | ${t("Kaj")}`,
+    },
     applicationName: "Kaj",
-    description:
+    description: t(
       "Kaj is a personal task and plan tracker. Keep your tasks, projects, plans and goals in one place.",
+    ),
   };
 }
 

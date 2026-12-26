@@ -2,18 +2,18 @@
 
 import { useEffect, useEffectEvent, useState } from "react";
 import { Button, Label, SearchField } from "@heroui/react";
+import { useLanguage } from "@/components/language/LanguageProvider";
 import SelectField from "@/components/ui/SelectField";
 import {
   DUE_CHOICES, NO_FILTERS, NO_PROJECT, SEARCH_MAX, parseFilters, toQueryString,
 } from "@/lib/task-filters";
-import { TASK_PRIORITIES, TASK_STATUSES } from "@/lib/tasks";
+import { TASK_PRIORITIES, TASK_STATUSES, toOptions } from "@/lib/tasks";
 
 const ALL = "all"; // a list choice can't have an empty id
 
-const toOptions = (choices) => Object.entries(choices).map(([id, label]) => ({ id, label }));
-
 // filters: what the address says now. onApply(filters) changes the address.
 export default function TaskFilters({ filters, projects, isPending, onApply }) {
+  const { t } = useLanguage();
   // What the controls show. It is ahead of the address while someone is typing.
   const [draft, setDraft] = useState(filters);
   const [applied, setApplied] = useState(toQueryString(filters));
@@ -51,17 +51,17 @@ export default function TaskFilters({ filters, projects, isPending, onApply }) {
   }, [draft.q]);
 
   const selects = [
-    { key: "status", label: "Status", options: toOptions(TASK_STATUSES) },
-    { key: "priority", label: "Priority", options: toOptions(TASK_PRIORITIES) },
+    { key: "status", label: t("Status"), options: toOptions(TASK_STATUSES, t) },
+    { key: "priority", label: t("Priority"), options: toOptions(TASK_PRIORITIES, t) },
     {
       key: "project",
-      label: "Project",
+      label: t("Project"),
       options: [
-        { id: NO_PROJECT, label: "No project" },
+        { id: NO_PROJECT, label: t("No project") },
         ...projects.map(({ id, name }) => ({ id, label: name })),
       ],
     },
-    { key: "due", label: "Due", options: toOptions(DUE_CHOICES) },
+    { key: "due", label: t("Due"), options: toOptions(DUE_CHOICES, t) },
   ];
 
   return (
@@ -73,11 +73,11 @@ export default function TaskFilters({ filters, projects, isPending, onApply }) {
         fullWidth
         className="col-span-2"
       >
-        <Label>Search</Label>
+        <Label>{t("Search")}</Label>
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input placeholder="Title or note" />
-          <SearchField.ClearButton />
+          <SearchField.Input placeholder={t("Title or note")} />
+          <SearchField.ClearButton aria-label={t("Clear search")} />
         </SearchField.Group>
       </SearchField>
 
@@ -88,7 +88,7 @@ export default function TaskFilters({ filters, projects, isPending, onApply }) {
             variant="primary"
             value={draft[key] || ALL}
             onChange={(id) => change({ [key]: id === ALL ? "" : id })}
-            options={[{ id: ALL, label: "All" }, ...options]}
+            options={[{ id: ALL, label: t("All") }, ...options]}
           />
         </div>
       ))}
@@ -100,7 +100,7 @@ export default function TaskFilters({ filters, projects, isPending, onApply }) {
           className="col-span-2 justify-self-start lg:col-span-6"
           onPress={() => change(NO_FILTERS)}
         >
-          Clear filters
+          {t("Clear filters")}
         </Button>
       )}
     </div>

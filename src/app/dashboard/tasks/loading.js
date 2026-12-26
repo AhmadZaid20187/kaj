@@ -1,9 +1,14 @@
+"use client";
+
 import { Skeleton } from "@heroui/react";
+import { useLanguage } from "@/components/language/LanguageProvider";
 
 export default function TasksLoading() {
+  const { t } = useLanguage();
+
   return (
     <div role="status">
-      <span className="sr-only">Loading tasks</span>
+      <span className="sr-only">{t("Loading tasks")}</span>
       <Skeleton className="h-8 w-32 rounded-lg" />
       <Skeleton className="mt-2 h-5 w-64 max-w-full rounded-lg" />
       <Skeleton className="mt-4 h-10 w-28 rounded-3xl" />

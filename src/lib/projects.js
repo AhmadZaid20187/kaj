@@ -23,9 +23,11 @@ export const PROJECT_ICONS = [
   "book", "travel", "shopping", "savings", "idea", "other",
 ];
 
+// Saved with the name in the language the user signs up with. After that it is the
+// user's own text, so it is never translated.
 export const DEFAULT_PROJECTS = [
-  { name: "Study", icon: "study", color: "blue" },
-  { name: "Work", icon: "work", color: "violet" },
-  { name: "Home", icon: "home", color: "orange" },
-  { name: "Health", icon: "health", color: "green" },
+  { names: { en: "Study", bn: "পড়াশোনা" }, icon: "study", color: "blue" },
+  { names: { en: "Work", bn: "অফিস" }, icon: "work", color: "violet" },
+  { names: { en: "Home", bn: "বাড়ি" }, icon: "home", color: "orange" },
+  { names: { en: "Health", bn: "স্বাস্থ্য" }, icon: "health", color: "green" },
 ];

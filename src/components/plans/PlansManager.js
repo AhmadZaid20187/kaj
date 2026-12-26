@@ -4,12 +4,14 @@ import { useState } from "react";
 import { Button, Modal } from "@heroui/react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { deletePlan } from "@/actions/plans";
+import { useLanguage } from "@/components/language/LanguageProvider";
 import PlanCard from "@/components/plans/PlanCard";
 import PlanForm from "@/components/plans/PlanForm";
 import ConfirmDelete from "@/components/ui/ConfirmDelete";
 import EmptyState from "@/components/ui/EmptyState";
 
 export default function PlansManager({ plans, today }) {
+  const { t } = useLanguage();
   // As in ProjectsManager: the content stays while a modal closes
   const [toEdit, setToEdit] = useState(null); // null when adding
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -30,11 +32,11 @@ export default function PlansManager({ plans, today }) {
     <>
       <Button className="mt-4" onPress={() => openForm(null)}>
         <Plus aria-hidden="true" className="size-4" />
-        Add plan
+        {t("Add plan")}
       </Button>
 
       {plans.length === 0 ? (
-        <EmptyState title="No plans yet" text="Add a goal for the next month, or for up to a year." />
+        <EmptyState title={t("No plans yet")} text={t("Add a goal for the next month, or for up to a year.")} />
       ) : (
         <ul className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
           {plans.map((plan) => (
@@ -43,7 +45,7 @@ export default function PlansManager({ plans, today }) {
                 isIconOnly
                 size="sm"
                 variant="ghost"
-                aria-label={`Edit ${plan.title}`}
+                aria-label={t("Edit {title}", { title: plan.title })}
                 onPress={() => openForm(plan)}
               >
                 <Pencil aria-hidden="true" className="size-4" />
@@ -52,7 +54,7 @@ export default function PlansManager({ plans, today }) {
                 isIconOnly
                 size="sm"
                 variant="ghost"
-                aria-label={`Delete ${plan.title}`}
+                aria-label={t("Delete {title}", { title: plan.title })}
                 onPress={() => openDelete(plan)}
               >
                 <Trash2 aria-hidden="true" className="size-4" />
@@ -65,7 +67,7 @@ export default function PlansManager({ plans, today }) {
       <Modal.Backdrop isOpen={isFormOpen} onOpenChange={setIsFormOpen}>
         <Modal.Container>
           <Modal.Dialog className="sm:max-w-md">
-            <Modal.CloseTrigger />
+            <Modal.CloseTrigger aria-label={t("Close")} />
             <PlanForm plan={toEdit} today={today} onClose={() => setIsFormOpen(false)} />
           </Modal.Dialog>
         </Modal.Container>
@@ -75,14 +77,18 @@ export default function PlansManager({ plans, today }) {
       <ConfirmDelete
         isOpen={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}
-        title="Delete this plan?"
-        successText="Plan deleted."
+        title={t("Delete this plan?")}
+        successText={t("Plan deleted.")}
         onDelete={() => deletePlan(toDelete?.id)}
       >
         <p className="wrap-anywhere">
-          &quot;{toDelete?.title}&quot; will be deleted
-          {toDelete?.kind === "number" ? " with all its amounts" : ". Its tasks will stay"}. You
-          can&apos;t undo this.
+          {toDelete?.kind === "number"
+            ? t('"{title}" will be deleted with all its amounts. You can\'t undo this.', {
+                title: toDelete.title,
+              })
+            : t('"{title}" will be deleted. Its tasks will stay. You can\'t undo this.', {
+                title: toDelete?.title ?? "",
+              })}
         </p>
       </ConfirmDelete>
     </>

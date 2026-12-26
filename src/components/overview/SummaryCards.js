@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { formatNumber } from "@/lib/i18n";
+import { getLanguage, getT } from "@/lib/language";
 
 function SummaryCard({ title, value, text, href, isRed = false }) {
   return (
@@ -17,40 +19,44 @@ function SummaryCard({ title, value, text, href, isRed = false }) {
   );
 }
 
-function getChangeText(count, countBefore) {
-  if (count === countBefore) return "Same as the 7 days before";
-  const word = count > countBefore ? "more" : "fewer";
-  return `${Math.abs(count - countBefore)} ${word} than the 7 days before`;
+function getChangeText(change, t) {
+  if (change === 0) return t("Same as the 7 days before");
+  return change > 0
+    ? t("{count} more than the 7 days before", { count: change })
+    : t("{count} fewer than the 7 days before", { count: -change });
 }
 
-export default function SummaryCards({
+export default async function SummaryCards({
   todayCount, lateCount, doneCount, doneCountBefore, openCount,
 }) {
+  const language = await getLanguage();
+  const t = await getT();
+
   return (
     <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
       <SummaryCard
-        title="Due today"
-        value={todayCount}
-        text="Not done yet"
+        title={t("Due today")}
+        value={formatNumber(todayCount, language)}
+        text={t("Not done yet")}
         href="/dashboard/tasks?due=today"
       />
       <SummaryCard
-        title="Late"
-        value={lateCount}
-        text="Past the due date"
+        title={t("Late")}
+        value={formatNumber(lateCount, language)}
+        text={t("Past the due date")}
         href="/dashboard/tasks?due=late"
         isRed={lateCount > 0}
       />
       <SummaryCard
-        title="Done in 7 days"
-        value={doneCount}
-        text={getChangeText(doneCount, doneCountBefore)}
+        title={t("Done in 7 days")}
+        value={formatNumber(doneCount, language)}
+        text={getChangeText(doneCount - doneCountBefore, t)}
         href="/dashboard/tasks?status=done"
       />
       <SummaryCard
-        title="All open"
-        value={openCount}
-        text="To do and Doing"
+        title={t("All open")}
+        value={formatNumber(openCount, language)}
+        text={t("To do and Doing")}
         href="/dashboard/tasks"
       />
     </div>

@@ -2,37 +2,43 @@
 
 import { useState, useTransition } from "react";
 import {
-  Button, FieldError, Form, Input, Label, Modal, Spinner, TextArea, TextField, toast,
+  Button, Form, Input, Label, Modal, Spinner, TextArea, TextField, toast,
 } from "@heroui/react";
 import { createPlan, updatePlan } from "@/actions/plans";
+import { useLanguage } from "@/components/language/LanguageProvider";
+import FieldMessage from "@/components/ui/FieldMessage";
 import SelectField from "@/components/ui/SelectField";
 import { MAX_DATE, MIN_DATE, isValidDate } from "@/lib/dates";
+import { markText, toBanglaDigits } from "@/lib/i18n";
 import {
   PLAN_KINDS, PLAN_NOTE_MAX, PLAN_NUMBER_DIGITS, PLAN_TITLE_MAX, PLAN_UNIT_MAX, getPlanEnd,
 } from "@/lib/plans";
-
-const KIND_OPTIONS = Object.entries(PLAN_KINDS).map(([id, label]) => ({ id, label }));
+import { toOptions } from "@/lib/tasks";
 
 const LENGTHS = [
-  { months: 1, label: "1 month" },
-  { months: 3, label: "3 months" },
-  { months: 6, label: "6 months" },
-  { months: 12, label: "1 year" },
+  { months: 1, label: markText("1 month") },
+  { months: 3, label: markText("3 months") },
+  { months: 6, label: markText("6 months") },
+  { months: 12, label: markText("1 year") },
 ];
-
-const checkDate = (value) => (value && !isValidDate(value) ? "Choose a valid date." : null);
 
 // The inside of the add/edit modal. With a plan it edits, without it adds.
 export default function PlanForm({ plan, today, onClose }) {
+  const { language, t } = useLanguage();
+  // The number box starts with the digits of the language. People can type both.
+  const showDigits = (number) => (language === "bn" ? toBanglaDigits(number) : String(number));
   const [title, setTitle] = useState(plan?.title ?? "");
   const [kind, setKind] = useState(plan?.kind ?? "tasks");
-  const [target, setTarget] = useState(plan?.kind === "number" ? String(plan.target) : "");
+  const [target, setTarget] = useState(plan?.kind === "number" ? showDigits(plan.target) : "");
   const [unit, setUnit] = useState(plan?.unit ?? "");
   const [startDate, setStartDate] = useState(plan?.startDate ?? today);
   const [endDate, setEndDate] = useState(plan?.endDate ?? getPlanEnd(today, 1));
   const [note, setNote] = useState(plan?.note ?? "");
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
+
+  const checkDate = (value) =>
+    value && !isValidDate(value) ? t("Choose a valid date.") : null;
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -47,10 +53,10 @@ export default function PlanForm({ plan, today, onClose }) {
           setError(result.error);
           return;
         }
-        toast.success(plan ? "Plan saved." : "Plan added.");
+        toast.success(plan ? t("Plan saved.") : t("Plan added."));
         onClose();
       } catch {
-        setError("Couldn't reach Kaj. Check your internet and try again.");
+        setError(t("Couldn't reach Kaj. Check your internet and try again."));
       }
     });
   }
@@ -58,7 +64,7 @@ export default function PlanForm({ plan, today, onClose }) {
   return (
     <Form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
       <Modal.Header>
-        <Modal.Heading>{plan ? "Edit plan" : "New plan"}</Modal.Heading>
+        <Modal.Heading>{plan ? t("Edit plan") : t("New plan")}</Modal.Heading>
       </Modal.Header>
 
       <Modal.Body className="flex flex-col gap-4 p-1">
@@ -70,26 +76,26 @@ export default function PlanForm({ plan, today, onClose }) {
           autoFocus
           autoComplete="off"
           maxLength={PLAN_TITLE_MAX}
-          validate={(value) => (value && !value.trim() ? "Enter a goal." : null)}
+          validate={(value) => (value && !value.trim() ? t("Enter a goal.") : null)}
         >
-          <Label>Goal</Label>
-          <Input variant="secondary" placeholder="Read 12 books" />
-          <FieldError />
+          <Label>{t("Goal")}</Label>
+          <Input variant="secondary" placeholder={t("Read 12 books")} />
+          <FieldMessage />
         </TextField>
 
         {!plan && (
           <div>
             <SelectField
-              label="Count progress by"
+              label={t("Count progress by")}
               value={kind}
               onChange={setKind}
-              options={KIND_OPTIONS}
+              options={toOptions(PLAN_KINDS, t)}
             />
             <p className="mt-1 text-xs text-muted">
               {kind === "tasks"
-                ? "Link tasks to this plan. Each one you finish counts."
-                : "Add amounts, such as 3 books, until you reach your number."}{" "}
-              You can&apos;t change this later.
+                ? t("Link tasks to this plan. Each one you finish counts.")
+                : t("Add amounts, such as 3 books, until you reach your number.")}{" "}
+              {t("You can't change this later.")}
             </p>
           </div>
         )}
@@ -104,9 +110,9 @@ export default function PlanForm({ plan, today, onClose }) {
               autoComplete="off"
               maxLength={PLAN_NUMBER_DIGITS}
             >
-              <Label>Number to reach</Label>
-              <Input variant="secondary" inputMode="numeric" placeholder="12" />
-              <FieldError />
+              <Label>{t("Number to reach")}</Label>
+              <Input variant="secondary" inputMode="numeric" placeholder={showDigits(12)} />
+              <FieldMessage />
             </TextField>
             <TextField
               value={unit}
@@ -116,9 +122,9 @@ export default function PlanForm({ plan, today, onClose }) {
               autoComplete="off"
               maxLength={PLAN_UNIT_MAX}
             >
-              <Label>What you count</Label>
-              <Input variant="secondary" placeholder="books" />
-              <FieldError />
+              <Label>{t("What you count")}</Label>
+              <Input variant="secondary" placeholder={t("books")} />
+              <FieldMessage />
             </TextField>
           </div>
         )}
@@ -132,9 +138,9 @@ export default function PlanForm({ plan, today, onClose }) {
             fullWidth
             validate={checkDate}
           >
-            <Label>Start date</Label>
+            <Label>{t("Start date")}</Label>
             <Input variant="secondary" min={MIN_DATE} max={MAX_DATE} />
-            <FieldError />
+            <FieldMessage type="date" min={MIN_DATE} max={MAX_DATE} />
           </TextField>
           <TextField
             type="date"
@@ -144,13 +150,13 @@ export default function PlanForm({ plan, today, onClose }) {
             fullWidth
             validate={checkDate}
           >
-            <Label>End date</Label>
+            <Label>{t("End date")}</Label>
             <Input variant="secondary" min={MIN_DATE} max={MAX_DATE} />
-            <FieldError />
+            <FieldMessage type="date" min={MIN_DATE} max={MAX_DATE} />
           </TextField>
         </div>
 
-        <div role="group" aria-label="Set the end date" className="flex flex-wrap gap-2">
+        <div role="group" aria-label={t("Set the end date")} className="flex flex-wrap gap-2">
           {LENGTHS.map(({ months, label }) => (
             <Button
               key={months}
@@ -159,13 +165,13 @@ export default function PlanForm({ plan, today, onClose }) {
               isDisabled={!isValidDate(startDate)}
               onPress={() => setEndDate(getPlanEnd(startDate, months))}
             >
-              {label}
+              {t(label)}
             </Button>
           ))}
         </div>
 
         <TextField value={note} onChange={setNote} fullWidth maxLength={PLAN_NOTE_MAX}>
-          <Label>Note (optional)</Label>
+          <Label>{t("Note (optional)")}</Label>
           <TextArea variant="secondary" rows={3} />
         </TextField>
       </Modal.Body>
@@ -179,11 +185,11 @@ export default function PlanForm({ plan, today, onClose }) {
 
       <Modal.Footer>
         <Button variant="tertiary" isDisabled={isPending} onPress={onClose}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button type="submit" isPending={isPending}>
-          {isPending && <Spinner color="current" size="sm" />}
-          {plan ? "Save" : "Add plan"}
+          {isPending && <Spinner color="current" size="sm" aria-label={t("Loading")} />}
+          {plan ? t("Save") : t("Add plan")}
         </Button>
       </Modal.Footer>
     </Form>

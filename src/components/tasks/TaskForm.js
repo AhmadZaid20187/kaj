@@ -2,14 +2,16 @@
 
 import { useState, useTransition } from "react";
 import {
-  Button, FieldError, Form, Input, Label, Modal, Spinner, TextArea, TextField, toast,
+  Button, Form, Input, Label, Modal, Spinner, TextArea, TextField, toast,
 } from "@heroui/react";
 import { createTask, updateTask } from "@/actions/tasks";
+import { useLanguage } from "@/components/language/LanguageProvider";
+import FieldMessage from "@/components/ui/FieldMessage";
 import SelectField from "@/components/ui/SelectField";
 import { MAX_DATE, MIN_DATE, isValidDate } from "@/lib/dates";
-import { TASK_NOTE_MAX, TASK_PRIORITIES, TASK_STATUSES, TASK_TITLE_MAX } from "@/lib/tasks";
-
-const toOptions = (choices) => Object.entries(choices).map(([id, label]) => ({ id, label }));
+import {
+  TASK_NOTE_MAX, TASK_PRIORITIES, TASK_STATUSES, TASK_TITLE_MAX, toOptions,
+} from "@/lib/tasks";
 
 // A list choice needs an id, so null can't be used
 const NO_PROJECT = "none";
@@ -18,6 +20,7 @@ const NO_PLAN = "none";
 // The inside of the add/edit modal. With a task it edits, without it adds. A new
 // task starts with newTaskPlanId, if there is one.
 export default function TaskForm({ task, projects, plans, newTaskPlanId, onClose }) {
+  const { t } = useLanguage();
   const [title, setTitle] = useState(task?.title ?? "");
   const [status, setStatus] = useState(task?.status ?? "todo");
   const [priority, setPriority] = useState(task?.priority ?? "medium");
@@ -29,11 +32,11 @@ export default function TaskForm({ task, projects, plans, newTaskPlanId, onClose
   const [isPending, startTransition] = useTransition();
 
   const projectOptions = [
-    { id: NO_PROJECT, label: "No project" },
+    { id: NO_PROJECT, label: t("No project") },
     ...projects.map(({ id, name }) => ({ id, label: name })),
   ];
   const planOptions = [
-    { id: NO_PLAN, label: "No plan" },
+    { id: NO_PLAN, label: t("No plan") },
     ...plans.map(({ id, title }) => ({ id, label: title })),
   ];
 
@@ -58,10 +61,10 @@ export default function TaskForm({ task, projects, plans, newTaskPlanId, onClose
           setError(result.error);
           return;
         }
-        toast.success(task ? "Task saved." : "Task added.");
+        toast.success(task ? t("Task saved.") : t("Task added."));
         onClose();
       } catch {
-        setError("Couldn't reach Kaj. Check your internet and try again.");
+        setError(t("Couldn't reach Kaj. Check your internet and try again."));
       }
     });
   }
@@ -69,7 +72,7 @@ export default function TaskForm({ task, projects, plans, newTaskPlanId, onClose
   return (
     <Form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
       <Modal.Header>
-        <Modal.Heading>{task ? "Edit task" : "New task"}</Modal.Heading>
+        <Modal.Heading>{task ? t("Edit task") : t("New task")}</Modal.Heading>
       </Modal.Header>
 
       <Modal.Body className="flex flex-col gap-4 p-1">
@@ -81,51 +84,51 @@ export default function TaskForm({ task, projects, plans, newTaskPlanId, onClose
           autoFocus
           autoComplete="off"
           maxLength={TASK_TITLE_MAX}
-          validate={(value) => (value && !value.trim() ? "Enter a title." : null)}
+          validate={(value) => (value && !value.trim() ? t("Enter a title.") : null)}
         >
-          <Label>Title</Label>
+          <Label>{t("Title")}</Label>
           <Input variant="secondary" />
-          <FieldError />
+          <FieldMessage />
         </TextField>
 
         <div className="grid grid-cols-2 gap-4">
           <SelectField
-            label="Status"
+            label={t("Status")}
             value={status}
             onChange={setStatus}
-            options={toOptions(TASK_STATUSES)}
+            options={toOptions(TASK_STATUSES, t)}
           />
           <SelectField
-            label="Priority"
+            label={t("Priority")}
             value={priority}
             onChange={setPriority}
-            options={toOptions(TASK_PRIORITIES)}
+            options={toOptions(TASK_PRIORITIES, t)}
           />
         </div>
 
         <SelectField
-          label="Project"
+          label={t("Project")}
           value={projectId}
           onChange={setProjectId}
           options={projectOptions}
         />
 
-        <SelectField label="Plan" value={planId} onChange={setPlanId} options={planOptions} />
+        <SelectField label={t("Plan")} value={planId} onChange={setPlanId} options={planOptions} />
 
         <TextField
           type="date"
           value={dueDate}
           onChange={setDueDate}
           fullWidth
-          validate={(value) => (value && !isValidDate(value) ? "Choose a valid date." : null)}
+          validate={(value) => (value && !isValidDate(value) ? t("Choose a valid date.") : null)}
         >
-          <Label>Due date (optional)</Label>
+          <Label>{t("Due date (optional)")}</Label>
           <Input variant="secondary" min={MIN_DATE} max={MAX_DATE} />
-          <FieldError />
+          <FieldMessage type="date" min={MIN_DATE} max={MAX_DATE} />
         </TextField>
 
         <TextField value={note} onChange={setNote} fullWidth maxLength={TASK_NOTE_MAX}>
-          <Label>Note (optional)</Label>
+          <Label>{t("Note (optional)")}</Label>
           <TextArea variant="secondary" rows={3} />
         </TextField>
       </Modal.Body>
@@ -139,11 +142,11 @@ export default function TaskForm({ task, projects, plans, newTaskPlanId, onClose
 
       <Modal.Footer>
         <Button variant="tertiary" isDisabled={isPending} onPress={onClose}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button type="submit" isPending={isPending}>
-          {isPending && <Spinner color="current" size="sm" />}
-          {task ? "Save" : "Add task"}
+          {isPending && <Spinner color="current" size="sm" aria-label={t("Loading")} />}
+          {task ? t("Save") : t("Add task")}
         </Button>
       </Modal.Footer>
     </Form>

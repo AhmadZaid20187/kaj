@@ -9,18 +9,29 @@ export function isLanguage(value) {
 }
 
 // The key is the English text itself. Text without a translation stays in English.
+// "Achieved|chart" is shown as "Achieved": the part after | is for a word that needs two
+// different translations.
 // translate(messages, "{done} of {count} done", { done: 2, count: 5 })
 export function translate(messages, text, values = {}) {
-  const translated = messages && Object.hasOwn(messages, text) ? messages[text] : text;
+  const translated = messages && Object.hasOwn(messages, text) ? messages[text] : text.split("|")[0];
   // In one go, so a "{...}" that a user typed in a title is left alone
   return translated.replace(/\{(\w+)\}/g, (match, name) =>
     Object.hasOwn(values, name) ? String(values[name]) : match,
   );
 }
 
+// Marks a text that is translated later, with t(label), such as the choices of a list.
+// It changes nothing: scripts/check-bangla.mjs looks for it.
+export const markText = (text) => text;
+
 // "19:05" -> "১৯:০৫"
 export function toBanglaDigits(text) {
   return String(text).replace(/\d/g, (digit) => "০১২৩৪৫৬৭৮৯"[digit]);
+}
+
+// "১৯" -> "19", for numbers that people type
+export function toEnglishDigits(text) {
+  return text.replace(/[০-৯]/g, (digit) => "০১২৩৪৫৬৭৮৯".indexOf(digit));
 }
 
 const numberFormat = new Intl.NumberFormat("en-IN");

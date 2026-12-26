@@ -4,42 +4,47 @@ import NameForm from "@/components/settings/NameForm";
 import PasswordForm from "@/components/settings/PasswordForm";
 import Panel from "@/components/ui/Panel";
 import { auth } from "@/lib/auth";
-import { getGoogleError } from "@/lib/auth-errors";
+import { getAuthMessage, getGoogleErrorCode } from "@/lib/auth-errors";
 import { getGoogleKeys } from "@/lib/google";
+import { getT } from "@/lib/language";
 import { requireUser } from "@/lib/session";
 import { getLoginMethods } from "@/lib/user";
 
-export const metadata = { title: "Settings" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Settings") };
+}
 
 export default async function SettingsPage({ searchParams }) {
   const { id, name, email } = await requireUser();
+  const t = await getT();
   const { internalAdapter } = await auth.$context;
   const { hasPassword, hasGoogle } = getLoginMethods(await internalAdapter.findAccounts(id));
   const isGoogleOn = getGoogleKeys() !== null;
-  const googleError = getGoogleError((await searchParams).error); // after connecting failed
+  const googleErrorCode = getGoogleErrorCode((await searchParams).error); // after connecting failed
 
   return (
     <>
-      <h1 className="font-title text-2xl">Settings</h1>
-      <p className="mt-1 text-muted">Your name, password and account.</p>
+      <h1 className="font-title text-2xl">{t("Settings")}</h1>
+      <p className="mt-1 text-muted">{t("Your name, password and account.")}</p>
       <div className="mt-6 flex max-w-xl flex-col gap-4">
-        <Panel title="Profile" description={<span className="wrap-anywhere">{email}</span>}>
+        <Panel title={t("Profile")} description={<span className="wrap-anywhere">{email}</span>}>
           <NameForm name={name} />
         </Panel>
         {hasPassword ? (
-          <Panel title="Password" description="Changing it logs you out on your other devices.">
+          <Panel title={t("Password")} description={t("Changing it logs you out on your other devices.")}>
             <PasswordForm />
           </Panel>
         ) : (
-          <Panel title="Password" description="You log in with Google, so you have no password." />
+          <Panel title={t("Password")} description={t("You log in with Google, so you have no password.")} />
         )}
         {(hasGoogle || isGoogleOn) && (
           <Panel
             title="Google"
             description={
               hasGoogle
-                ? "Connected. You can log in with Google."
-                : "Connect the Google account that has the same email, to log in with it too."
+                ? t("Connected. You can log in with Google.")
+                : t("Connect the Google account that has the same email, to log in with it too.")
             }
           >
             {!hasGoogle && (
@@ -49,11 +54,11 @@ export default async function SettingsPage({ searchParams }) {
                   callbackURL="/dashboard/settings"
                   errorCallbackURL="/dashboard/settings"
                 >
-                  Connect Google
+                  {t("Connect Google")}
                 </GoogleButton>
-                {googleError && (
+                {googleErrorCode && (
                   <p role="alert" className="text-sm text-danger">
-                    {googleError}
+                    {getAuthMessage(googleErrorCode, t)}
                   </p>
                 )}
               </div>
@@ -61,8 +66,8 @@ export default async function SettingsPage({ searchParams }) {
           </Panel>
         )}
         <Panel
-          title="Delete account"
-          description="Deletes your account, tasks, daily tasks, plans and projects for good."
+          title={t("Delete account")}
+          description={t("Deletes your account, tasks, daily tasks, plans and projects for good.")}
         >
           <DeleteAccount email={email} hasPassword={hasPassword} hasGoogle={isGoogleOn} />
         </Panel>

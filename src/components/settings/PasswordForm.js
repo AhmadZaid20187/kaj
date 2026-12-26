@@ -2,18 +2,20 @@
 
 import { useState } from "react";
 import { Button, Form, Spinner, toast } from "@heroui/react";
+import { useLanguage } from "@/components/language/LanguageProvider";
 import PasswordField from "@/components/settings/PasswordField";
 import { authClient } from "@/lib/auth-client";
-import { getAuthError } from "@/lib/auth-errors";
+import { getAuthErrorCode, getAuthMessage } from "@/lib/auth-errors";
 import { PASSWORD_MIN } from "@/lib/user";
 
 const EMPTY = { current: "", next: "", repeat: "" };
 
 export default function PasswordForm() {
+  const { t } = useLanguage();
   const [values, setValues] = useState(EMPTY);
   // A new number gives new fields, so clearing them doesn't show "required" errors
   const [round, setRound] = useState(0);
-  const [error, setError] = useState("");
+  const [errorCode, setErrorCode] = useState("");
   const [isPending, setIsPending] = useState(false);
 
   const field = (key) => ({
@@ -24,10 +26,10 @@ export default function PasswordForm() {
   async function handleSubmit(event) {
     event.preventDefault();
     if (isPending) return;
-    setError("");
+    setErrorCode("");
     setIsPending(true);
 
-    const message = await getAuthError(
+    const code = await getAuthErrorCode(
       authClient.changePassword({
         currentPassword: values.current,
         newPassword: values.next,
@@ -35,43 +37,43 @@ export default function PasswordForm() {
       }),
     );
     setIsPending(false);
-    if (message) {
-      setError(message);
+    if (code) {
+      setErrorCode(code);
       return;
     }
     setValues(EMPTY);
     setRound((old) => old + 1);
-    toast.success("Password changed.");
+    toast.success(t("Password changed."));
   }
 
   return (
     <Form method="post" className="flex flex-col items-start gap-4" onSubmit={handleSubmit}>
       <div key={round} className="flex w-full flex-col gap-4">
-        <PasswordField label="Current password" autoComplete="current-password" {...field("current")} />
+        <PasswordField label={t("Current password")} autoComplete="current-password" {...field("current")} />
         <PasswordField
-          label="New password"
-          description={`At least ${PASSWORD_MIN} characters`}
+          label={t("New password")}
+          description={t("At least {min} characters", { min: PASSWORD_MIN })}
           autoComplete="new-password"
           minLength={PASSWORD_MIN}
           {...field("next")}
         />
         <PasswordField
-          label="New password again"
+          label={t("New password again")}
           autoComplete="new-password"
           validate={(value) =>
-            value && value !== values.next ? "The new passwords don't match." : null
+            value && value !== values.next ? t("The new passwords don't match.") : null
           }
           {...field("repeat")}
         />
       </div>
-      {error && (
+      {errorCode && (
         <p role="alert" className="text-sm text-danger">
-          {error}
+          {getAuthMessage(errorCode, t)}
         </p>
       )}
       <Button type="submit" isPending={isPending}>
-        {isPending && <Spinner color="current" size="sm" />}
-        Change password
+        {isPending && <Spinner color="current" size="sm" aria-label={t("Loading")} />}
+        {t("Change password")}
       </Button>
     </Form>
   );

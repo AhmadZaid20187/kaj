@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { isValidDate } from "@/lib/dates";
-import { translate } from "@/lib/i18n";
 
 // A MongoDB id sent by the browser
 export const idSchema = (message) => z.string(message).regex(/^[a-f\d]{24}$/i, message);
@@ -13,10 +12,7 @@ export const lineSchema = (max, emptyMessage, longMessage) =>
     .transform((text) => text.normalize("NFC").replace(/\s+/g, " ").trim())
     .pipe(z.string().min(1, emptyMessage).max(max, longMessage));
 
-// Without t, the messages are in English
-const inEnglish = (text, values) => translate(null, text, values);
-
-export const noteSchema = (max, t = inEnglish) =>
+export const noteSchema = (max, t) =>
   z
     .string(t("Enter the note as text."))
     .transform((note) => note.normalize("NFC").trim())

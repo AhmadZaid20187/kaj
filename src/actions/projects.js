@@ -2,6 +2,7 @@
 
 import { ObjectId } from "mongodb";
 import { z } from "zod";
+import { getT } from "@/lib/language";
 import { PROJECT_COLORS, PROJECT_ICONS, PROJECT_NAME_MAX } from "@/lib/projects";
 import { getProjectsCollection } from "@/lib/projects-db";
 import { refreshPages } from "@/lib/refresh-pages";
@@ -12,29 +13,39 @@ import { idSchema, lineSchema } from "@/lib/validation";
 // Zod drops unknown fields, so a userId sent by the browser is never used.
 // Each action returns { ok: true } or { error: "message for the user" }.
 
-const projectId = idSchema("This project is not valid.");
+// The rules are functions, because their messages are in the user's language.
 
-const createSchema = z.object({
-  name: lineSchema(PROJECT_NAME_MAX, "Enter a name.", `Use ${PROJECT_NAME_MAX} characters or fewer.`),
-  icon: z.enum(PROJECT_ICONS, "Choose an icon."),
-  color: z.enum(Object.keys(PROJECT_COLORS), "Choose a color."),
-});
+const getIdSchema = (t) => idSchema(t("This project is not valid."));
 
-const updateSchema = createSchema.extend({ id: projectId });
+const getCreateSchema = (t) =>
+  z.object({
+    name: lineSchema(
+      PROJECT_NAME_MAX,
+      t("Enter a name."),
+      t("Use {max} characters or fewer.", { max: PROJECT_NAME_MAX }),
+    ),
+    icon: z.enum(PROJECT_ICONS, t("Choose an icon.")),
+    color: z.enum(Object.keys(PROJECT_COLORS), t("Choose a color.")),
+  });
+
+const getUpdateSchema = (t) => getCreateSchema(t).extend({ id: getIdSchema(t) });
 
 const MONGO_DUPLICATE_KEY = 11000;
 
-function saveError(error, name) {
+function getSaveError(error, name, t) {
   if (error?.code === MONGO_DUPLICATE_KEY) {
-    return { error: `You already have a project called "${name}". Choose another name.` };
+    return {
+      error: t('You already have a project called "{name}". Choose another name.', { name }),
+    };
   }
   console.error("Saving a project failed:", error);
-  return { error: "Couldn't save the project. Please try again." };
+  return { error: t("Couldn't save the project. Please try again.") };
 }
 
 export async function createProject(input) {
   const user = await requireUser();
-  const parsed = createSchema.safeParse(input);
+  const t = await getT();
+  const parsed = getCreateSchema(t).safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const { name, icon, color } = parsed.data;
@@ -42,7 +53,7 @@ export async function createProject(input) {
     const collection = await getProjectsCollection();
     await collection.insertOne({ userId: user.id, name, icon, color, createdAt: new Date() });
   } catch (error) {
-    return saveError(error, name);
+    return getSaveError(error, name, t);
   }
 
   refreshPages();
@@ -51,7 +62,8 @@ export async function createProject(input) {
 
 export async function updateProject(input) {
   const user = await requireUser();
-  const parsed = updateSchema.safeParse(input);
+  const t = await getT();
+  const parsed = getUpdateSchema(t).safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const { id, name, icon, color } = parsed.data;
@@ -61,9 +73,9 @@ export async function updateProject(input) {
       { _id: new ObjectId(id), userId: user.id },
       { $set: { name, icon, color } },
     );
-    if (result.matchedCount === 0) return { error: "This project no longer exists." };
+    if (result.matchedCount === 0) return { error: t("This project no longer exists.") };
   } catch (error) {
-    return saveError(error, name);
+    return getSaveError(error, name, t);
   }
 
   refreshPages();
@@ -72,7 +84,8 @@ export async function updateProject(input) {
 
 export async function deleteProject(id) {
   const user = await requireUser();
-  const parsed = projectId.safeParse(id);
+  const t = await getT();
+  const parsed = getIdSchema(t).safeParse(id);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const _id = new ObjectId(parsed.data);
@@ -81,9 +94,16 @@ export async function deleteProject(id) {
     const tasks = await getTasksCollection();
     const taskCount = await tasks.countDocuments({ userId: user.id, projectId: _id });
     if (taskCount > 0) {
-      const [count, them] = taskCount === 1 ? ["1 task", "it"] : [`${taskCount} tasks`, "them"];
       return {
-        error: `This project has ${count}, so it can't be deleted. Move ${them} to another project or delete ${them} first.`,
+        error:
+          taskCount === 1
+            ? t(
+                "This project has 1 task, so it can't be deleted. Move it to another project or delete it first.",
+              )
+            : t(
+                "This project has {count} tasks, so it can't be deleted. Move them to another project or delete them first.",
+                { count: taskCount },
+              ),
       };
     }
 
@@ -92,7 +112,7 @@ export async function deleteProject(id) {
     await collection.deleteOne({ _id, userId: user.id });
   } catch (error) {
     console.error("Deleting a project failed:", error);
-    return { error: "Couldn't delete the project. Please try again." };
+    return { error: t("Couldn't delete the project. Please try again.") };
   }
 
   refreshPages();

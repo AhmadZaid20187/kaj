@@ -1,15 +1,19 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button, FieldError, Form, Input, Label, Spinner, TextField, toast } from "@heroui/react";
+import { Button, Form, Input, Label, Spinner, TextField, toast } from "@heroui/react";
 import { Trash2 } from "lucide-react";
 import { createPlanEntry, deletePlanEntry } from "@/actions/plans";
+import { useLanguage } from "@/components/language/LanguageProvider";
 import ConfirmDelete from "@/components/ui/ConfirmDelete";
+import FieldMessage from "@/components/ui/FieldMessage";
 import { formatDate } from "@/lib/dates";
+import { formatNumber } from "@/lib/i18n";
 import { PLAN_NUMBER_DIGITS, formatAmount } from "@/lib/plans";
 
 // lastDate is today, or the plan's last day when the plan is over
 function EntryForm({ plan, lastDate }) {
+  const { t } = useLanguage();
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(lastDate);
   const [error, setError] = useState("");
@@ -27,10 +31,10 @@ function EntryForm({ plan, lastDate }) {
           setError(result.error);
           return;
         }
-        toast.success("Added.");
+        toast.success(t("Added."));
         setAmount("");
       } catch {
-        setError("Couldn't reach Kaj. Check your internet and try again.");
+        setError(t("Couldn't reach Kaj. Check your internet and try again."));
       }
     });
   }
@@ -46,18 +50,18 @@ function EntryForm({ plan, lastDate }) {
           autoComplete="off"
           maxLength={PLAN_NUMBER_DIGITS}
         >
-          <Label>How many {plan.unit}</Label>
+          <Label>{t("How many {unit}", { unit: plan.unit })}</Label>
           <Input variant="secondary" inputMode="numeric" />
-          <FieldError />
+          <FieldMessage />
         </TextField>
         <TextField type="date" value={date} onChange={setDate} isRequired fullWidth>
-          <Label>Date</Label>
+          <Label>{t("Date")}</Label>
           <Input variant="secondary" min={plan.startDate} max={lastDate} />
-          <FieldError />
+          <FieldMessage type="date" min={plan.startDate} max={lastDate} />
         </TextField>
         <Button type="submit" isPending={isPending} className="sm:mt-6">
-          {isPending && <Spinner color="current" size="sm" />}
-          Add
+          {isPending && <Spinner color="current" size="sm" aria-label={t("Loading")} />}
+          {t("Add")}
         </Button>
       </div>
       {error && (
@@ -71,6 +75,7 @@ function EntryForm({ plan, lastDate }) {
 
 // For a number plan: the form to add an amount, and everything added so far
 export default function PlanEntries({ plan, today }) {
+  const { language, t } = useLanguage();
   const [toDelete, setToDelete] = useState(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
@@ -82,12 +87,18 @@ export default function PlanEntries({ plan, today }) {
   return (
     <section aria-labelledby="entries-heading" className="mt-8">
       <h2 id="entries-heading" className="text-lg font-semibold">
-        What you did <span className="font-normal text-muted">{plan.entries.length}</span>
+        {t("What you did")}{" "}
+        <span className="font-normal text-muted">
+          {formatNumber(plan.entries.length, language)}
+        </span>
       </h2>
 
       {today < plan.startDate ? (
         <p className="mt-3 text-sm text-muted">
-          You can add {plan.unit} from {formatDate(plan.startDate)}.
+          {t("You can add {unit} from {date}.", {
+            unit: plan.unit,
+            date: formatDate(plan.startDate, language),
+          })}
         </p>
       ) : (
         <EntryForm plan={plan} lastDate={today < plan.endDate ? today : plan.endDate} />
@@ -96,16 +107,17 @@ export default function PlanEntries({ plan, today }) {
       {plan.entries.length > 0 && (
         <ul className="mt-3 flex flex-col gap-2">
           {plan.entries.map((entry) => {
-            const text = formatAmount(entry.amount, plan.unit);
+            const text = formatAmount(entry.amount, plan.unit, language);
+            const date = formatDate(entry.date, language);
             return (
               <li key={entry.id} className="flex items-center gap-3 rounded-2xl bg-surface p-2 ps-4">
                 <p className="min-w-0 flex-1 font-medium wrap-anywhere">{text}</p>
-                <p className="text-sm text-muted">{formatDate(entry.date)}</p>
+                <p className="text-sm text-muted">{date}</p>
                 <Button
                   isIconOnly
                   size="sm"
                   variant="ghost"
-                  aria-label={`Delete ${text}, ${formatDate(entry.date)}`}
+                  aria-label={t("Delete {amount}, {date}", { amount: text, date })}
                   onPress={() => openDelete(entry)}
                 >
                   <Trash2 aria-hidden="true" className="size-4" />
@@ -120,14 +132,16 @@ export default function PlanEntries({ plan, today }) {
       <ConfirmDelete
         isOpen={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}
-        title="Delete this amount?"
-        successText="Amount deleted."
+        title={t("Delete this amount?")}
+        successText={t("Amount deleted.")}
         onDelete={() => deletePlanEntry(toDelete?.id)}
       >
         {toDelete && (
           <p>
-            {formatAmount(toDelete.amount, plan.unit)} on {formatDate(toDelete.date)} will be
-            deleted. You can&apos;t undo this.
+            {t("{amount} on {date} will be deleted. You can't undo this.", {
+              amount: formatAmount(toDelete.amount, plan.unit, language),
+              date: formatDate(toDelete.date, language),
+            })}
           </p>
         )}
       </ConfirmDelete>

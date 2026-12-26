@@ -2,38 +2,40 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertDialog, Button, Checkbox, FieldError, Form, Input, Label, Spinner, TextField, toast } from "@heroui/react";
+import { AlertDialog, Button, Checkbox, Form, Input, Label, Spinner, TextField, toast } from "@heroui/react";
 import GoogleButton from "@/components/auth/GoogleButton";
+import { useLanguage } from "@/components/language/LanguageProvider";
 import PasswordField from "@/components/settings/PasswordField";
+import FieldMessage from "@/components/ui/FieldMessage";
 import { authClient } from "@/lib/auth-client";
-import { getAuthError } from "@/lib/auth-errors";
-import { LOGIN_TOO_OLD } from "@/lib/user";
+import { getAuthErrorCode, getAuthMessage } from "@/lib/auth-errors";
 
 // The inside of the dialog. Users without a password type their email instead, and
 // must have logged in just now. The server checks all of it (see auth.js).
 function DeleteForm({ email, hasPassword, hasGoogle, isPending, setIsPending, onClose }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [typedEmail, setTypedEmail] = useState("");
   const [isSure, setIsSure] = useState(false);
-  const [error, setError] = useState("");
+  const [errorCode, setErrorCode] = useState("");
 
   async function handleSubmit(event) {
     event.preventDefault();
     if (isPending || !isSure) return;
-    setError("");
+    setErrorCode("");
     setIsPending(true);
 
-    const message = await getAuthError(
+    const code = await getAuthErrorCode(
       authClient.deleteUser(hasPassword ? { password } : { confirmEmail: typedEmail }),
     );
-    if (message) {
-      setError(message);
+    if (code) {
+      setErrorCode(code);
       setIsPending(false);
       return;
     }
     // The button stays in its loading state until the home page opens
-    toast.success("Your account was deleted.");
+    toast.success(t("Your account was deleted."));
     router.replace("/");
     router.refresh();
   }
@@ -42,16 +44,18 @@ function DeleteForm({ email, hasPassword, hasGoogle, isPending, setIsPending, on
     <Form method="post" onSubmit={handleSubmit} className="flex min-h-0 flex-col">
       <AlertDialog.Header>
         <AlertDialog.Icon status="danger" />
-        <AlertDialog.Heading>Delete your account?</AlertDialog.Heading>
+        <AlertDialog.Heading>{t("Delete your account?")}</AlertDialog.Heading>
       </AlertDialog.Header>
       <AlertDialog.Body className="flex flex-col gap-4 p-1">
         <p className="wrap-anywhere">
-          This deletes the account {email} with all its tasks, daily tasks, plans, progress and
-          projects. You can&apos;t undo this.
+          {t(
+            "This deletes the account {email} with all its tasks, daily tasks, plans, progress and projects. You can't undo this.",
+            { email },
+          )}
         </p>
         {hasPassword ? (
           <PasswordField
-            label="Your password"
+            label={t("Your password")}
             autoComplete="current-password"
             autoFocus
             value={password}
@@ -67,9 +71,9 @@ function DeleteForm({ email, hasPassword, hasGoogle, isPending, setIsPending, on
             value={typedEmail}
             onChange={setTypedEmail}
           >
-            <Label>Type your email to confirm</Label>
+            <Label>{t("Type your email to confirm")}</Label>
             <Input variant="secondary" />
-            <FieldError />
+            <FieldMessage />
           </TextField>
         )}
         <Checkbox
@@ -82,33 +86,33 @@ function DeleteForm({ email, hasPassword, hasGoogle, isPending, setIsPending, on
             <Checkbox.Control className="border border-(--control-border)">
               <Checkbox.Indicator />
             </Checkbox.Control>
-            Yes, delete my account and all my data
+            {t("Yes, delete my account and all my data")}
           </Checkbox.Content>
         </Checkbox>
       </AlertDialog.Body>
-      {error && (
+      {errorCode && (
         <p role="alert" className="pt-3 text-sm text-danger">
-          {error}
+          {getAuthMessage(errorCode, t)}
         </p>
       )}
-      {error === LOGIN_TOO_OLD && hasGoogle && (
+      {errorCode === "LOGIN_TOO_OLD" && hasGoogle && (
         <div className="pt-3 pb-4">
           <GoogleButton
             size="sm"
             callbackURL="/dashboard/settings"
             errorCallbackURL="/dashboard/settings"
           >
-            Log in again with Google
+            {t("Log in again with Google")}
           </GoogleButton>
         </div>
       )}
       <AlertDialog.Footer>
         <Button variant="tertiary" isDisabled={isPending} onPress={onClose}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button type="submit" variant="danger" isDisabled={!isSure} isPending={isPending}>
-          {isPending && <Spinner color="current" size="sm" />}
-          Delete account
+          {isPending && <Spinner color="current" size="sm" aria-label={t("Loading")} />}
+          {t("Delete account")}
         </Button>
       </AlertDialog.Footer>
     </Form>
@@ -116,13 +120,14 @@ function DeleteForm({ email, hasPassword, hasGoogle, isPending, setIsPending, on
 }
 
 export default function DeleteAccount({ email, hasPassword, hasGoogle }) {
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
 
   return (
     <>
       <Button variant="danger" onPress={() => setIsOpen(true)}>
-        Delete account
+        {t("Delete account")}
       </Button>
       <AlertDialog.Backdrop isOpen={isOpen} onOpenChange={setIsOpen}>
         <AlertDialog.Container>

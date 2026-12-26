@@ -6,6 +6,7 @@ import PlanProgress from "@/components/plans/PlanProgress";
 import ProgressChart from "@/components/plans/ProgressChart";
 import TasksManager from "@/components/tasks/TasksManager";
 import { formatDate, getDhakaToday } from "@/lib/dates";
+import { getLanguage, getT } from "@/lib/language";
 import { requireUser } from "@/lib/session";
 import { DONE_MAX } from "@/lib/task-filters";
 import { getPlan, getTaskPlans } from "@/queries/plans";
@@ -13,8 +14,9 @@ import { getProjects } from "@/queries/projects";
 import { getTasks } from "@/queries/tasks";
 
 export async function generateMetadata({ params }) {
+  const t = await getT();
   const plan = await getPlan((await params).id);
-  return { title: plan?.title ?? "Plan not found" };
+  return { title: plan?.title ?? t("Plan not found") };
 }
 
 // The same task list and form as on the Tasks page, with all of this plan's tasks and
@@ -35,6 +37,8 @@ export default async function PlanPage({ params }) {
   const plan = await getPlan((await params).id);
   if (!plan) notFound(); // someone else's plan looks the same as a missing one
   const today = getDhakaToday();
+  const language = await getLanguage();
+  const t = await getT();
 
   return (
     <>
@@ -43,11 +47,14 @@ export default async function PlanPage({ params }) {
         className="-mt-2.5 inline-flex items-center gap-1.5 py-2.5 text-sm text-muted hover:text-foreground"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
-        All plans
+        {t("All plans")}
       </Link>
       <h1 className="font-title text-2xl wrap-anywhere">{plan.title}</h1>
       <p className="mt-1 text-muted">
-        {formatDate(plan.startDate)} to {formatDate(plan.endDate)}
+        {t("{start} to {end}", {
+          start: formatDate(plan.startDate, language),
+          end: formatDate(plan.endDate, language),
+        })}
       </p>
       {plan.note && <p className="mt-2 whitespace-pre-line wrap-anywhere">{plan.note}</p>}
 

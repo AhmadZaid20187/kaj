@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 import { Button, Modal } from "@heroui/react";
 import { Plus } from "lucide-react";
 import { deleteTask } from "@/actions/tasks";
+import { useLanguage } from "@/components/language/LanguageProvider";
 import TaskFilters from "@/components/tasks/TaskFilters";
 import TaskForm from "@/components/tasks/TaskForm";
 import TaskItem from "@/components/tasks/TaskItem";
 import ConfirmDelete from "@/components/ui/ConfirmDelete";
 import EmptyState from "@/components/ui/EmptyState";
+import { formatNumber } from "@/lib/i18n";
 import { DONE_MAX, DONE_STEP, NO_FILTERS, toQueryString } from "@/lib/task-filters";
 
 function getUrl(filters, doneLimit) {
@@ -23,6 +25,7 @@ function getUrl(filters, doneLimit) {
 export default function TasksManager({
   openTasks, doneTasks, doneCount, hasTasks, filters, doneLimit, projects, plans, newTaskPlanId, today,
 }) {
+  const { language, t } = useLanguage();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -38,8 +41,8 @@ export default function TasksManager({
   const hasFilters = toQueryString(filters ?? NO_FILTERS) !== "";
   // With filters, a list without results is left out
   const sections = [
-    { id: "open", title: "Open", count: openTasks.length, tasks: openTasks, empty: "No open tasks." },
-    { id: "done", title: "Done", count: doneCount, tasks: doneTasks, empty: "No done tasks yet." },
+    { id: "open", title: t("Open"), count: openTasks.length, tasks: openTasks, empty: t("No open tasks.") },
+    { id: "done", title: t("Done"), count: doneCount, tasks: doneTasks, empty: t("No done tasks yet.") },
   ].filter(({ count }) => count > 0 || !hasFilters);
 
   const canShowMore = filters && doneCount > doneTasks.length && doneLimit < DONE_MAX;
@@ -64,7 +67,7 @@ export default function TasksManager({
     <>
       <Button className="mt-4" onPress={() => openForm(null)}>
         <Plus aria-hidden="true" className="size-4" />
-        Add task
+        {t("Add task")}
       </Button>
 
       {filters && hasTasks && (
@@ -81,22 +84,25 @@ export default function TasksManager({
         className={`transition-opacity ${isPending ? "opacity-50" : ""}`}
       >
         {!hasTasks && (
-          <EmptyState title="No tasks yet" text="Add your first task to see it here." />
+          <EmptyState title={t("No tasks yet")} text={t("Add your first task to see it here.")} />
         )}
         {hasTasks && sections.length === 0 && (
           <EmptyState
-            title="No results"
-            text="No tasks match these filters. Try changing or clearing them."
+            title={t("No results")}
+            text={t("No tasks match these filters. Try changing or clearing them.")}
           />
         )}
         {hasTasks &&
           sections.map(({ id, title, count, tasks, empty }) => (
             <section key={id} aria-labelledby={`${id}-heading`} className="mt-8">
               <h2 id={`${id}-heading`} className="text-lg font-semibold">
-                {title} <span className="font-normal text-muted">{count}</span>
+                {title}{" "}
+                <span className="font-normal text-muted">{formatNumber(count, language)}</span>
               </h2>
               {count > tasks.length && (
-                <p className="text-sm text-muted">Only the latest {tasks.length} are shown.</p>
+                <p className="text-sm text-muted">
+                  {t("Only the latest {count} are shown.", { count: tasks.length })}
+                </p>
               )}
               {tasks.length === 0 ? (
                 <p className="mt-3 text-sm text-muted">{empty}</p>
@@ -127,7 +133,7 @@ export default function TasksManager({
                     goTo(moreUrl);
                   }}
                 >
-                  Show more
+                  {t("Show more")}
                 </Link>
               )}
             </section>
@@ -137,7 +143,7 @@ export default function TasksManager({
       <Modal.Backdrop isOpen={isFormOpen} onOpenChange={setIsFormOpen}>
         <Modal.Container>
           <Modal.Dialog className="sm:max-w-md">
-            <Modal.CloseTrigger />
+            <Modal.CloseTrigger aria-label={t("Close")} />
             <TaskForm
               task={toEdit}
               projects={projects}
@@ -153,12 +159,12 @@ export default function TasksManager({
       <ConfirmDelete
         isOpen={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}
-        title="Delete this task?"
-        successText="Task deleted."
+        title={t("Delete this task?")}
+        successText={t("Task deleted.")}
         onDelete={() => deleteTask(toDelete?.id)}
       >
         <p className="wrap-anywhere">
-          &quot;{toDelete?.title}&quot; will be deleted. You can&apos;t undo this.
+          {t('"{title}" will be deleted. You can\'t undo this.', { title: toDelete?.title ?? "" })}
         </p>
       </ConfirmDelete>
     </>

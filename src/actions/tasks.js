@@ -3,6 +3,7 @@
 import { ObjectId } from "mongodb";
 import { z } from "zod";
 import { getDhakaToday } from "@/lib/dates";
+import { getT } from "@/lib/language";
 import { getPlansCollection } from "@/lib/plans-db";
 import { getProjectsCollection } from "@/lib/projects-db";
 import { refreshPages } from "@/lib/refresh-pages";
@@ -14,30 +15,36 @@ import { dateSchema, idSchema, lineSchema, noteSchema } from "@/lib/validation";
 // Zod drops unknown fields, so a userId or completedDate sent by the browser is
 // never used. Each action returns { ok: true } or { error: "message for the user" }.
 
-const taskId = idSchema("This task is not valid.");
-const statusSchema = z.enum(Object.keys(TASK_STATUSES), "Choose a status.");
+// The rules are functions, because their messages are in the user's language.
 
-const createSchema = z.object({
-  title: lineSchema(
-    TASK_TITLE_MAX,
-    "Enter a title.",
-    `Use ${TASK_TITLE_MAX} characters or fewer in the title.`,
-  ),
-  note: noteSchema(TASK_NOTE_MAX),
-  status: statusSchema,
-  priority: z.enum(Object.keys(TASK_PRIORITIES), "Choose a priority."),
-  projectId: idSchema("Choose a project.").nullable(),
-  planId: idSchema("Choose a plan.").nullable(),
-  dueDate: dateSchema("Choose a valid date.").nullable(),
+const getIdSchema = (t) => idSchema(t("This task is not valid."));
+const getStatusSchema = (t) => z.enum(Object.keys(TASK_STATUSES), t("Choose a status."));
+
+const getCreateSchema = (t) =>
+  z.object({
+    title: lineSchema(
+      TASK_TITLE_MAX,
+      t("Enter a title."),
+      t("Use {max} characters or fewer in the title.", { max: TASK_TITLE_MAX }),
+    ),
+    note: noteSchema(TASK_NOTE_MAX, t),
+    status: getStatusSchema(t),
+    priority: z.enum(Object.keys(TASK_PRIORITIES), t("Choose a priority.")),
+    projectId: idSchema(t("Choose a project.")).nullable(),
+    planId: idSchema(t("Choose a plan.")).nullable(),
+    dueDate: dateSchema(t("Choose a valid date.")).nullable(),
+  });
+
+const getUpdateSchema = (t) => getCreateSchema(t).extend({ id: getIdSchema(t) });
+
+const getSetStatusSchema = (t) => z.object({ id: getIdSchema(t), status: getStatusSchema(t) });
+
+const getSaveError = (t) => ({ error: t("Couldn't save the task. Please try again.") });
+const getProjectError = (t) => ({ error: t("Choose one of your projects.") });
+const getPlanError = (t) => ({
+  error: t("Choose one of your plans that counts finished tasks."),
 });
-
-const updateSchema = createSchema.extend({ id: taskId });
-const setStatusSchema = z.object({ id: taskId, status: statusSchema });
-
-const SAVE_ERROR = { error: "Couldn't save the task. Please try again." };
-const PROJECT_ERROR = { error: "Choose one of your projects." };
-const PLAN_ERROR = { error: "Choose one of your plans that counts finished tasks." };
-const NOT_FOUND_ERROR = { error: "This task no longer exists." };
+const getNotFoundError = (t) => ({ error: t("This task no longer exists.") });
 
 // The project must be this user's own. No project is fine too.
 async function isProjectAllowed(userId, projectId) {
@@ -66,15 +73,16 @@ function getCompletedDateUpdate(status) {
 
 export async function createTask(input) {
   const user = await requireUser();
-  const parsed = createSchema.safeParse(input);
+  const t = await getT();
+  const parsed = getCreateSchema(t).safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const { title, note, status, priority, dueDate } = parsed.data;
   const projectId = parsed.data.projectId && new ObjectId(parsed.data.projectId);
   const planId = parsed.data.planId && new ObjectId(parsed.data.planId);
   try {
-    if (!(await isProjectAllowed(user.id, projectId))) return PROJECT_ERROR;
-    if (!(await isPlanAllowed(user.id, planId))) return PLAN_ERROR;
+    if (!(await isProjectAllowed(user.id, projectId))) return getProjectError(t);
+    if (!(await isPlanAllowed(user.id, planId))) return getPlanError(t);
     const collection = await getTasksCollection();
     await collection.insertOne({
       userId: user.id,
@@ -90,7 +98,7 @@ export async function createTask(input) {
     });
   } catch (error) {
     console.error("Creating a task failed:", error);
-    return SAVE_ERROR;
+    return getSaveError(t);
   }
 
   refreshPages();
@@ -99,15 +107,16 @@ export async function createTask(input) {
 
 export async function updateTask(input) {
   const user = await requireUser();
-  const parsed = updateSchema.safeParse(input);
+  const t = await getT();
+  const parsed = getUpdateSchema(t).safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const { id, title, note, status, priority, dueDate } = parsed.data;
   const projectId = parsed.data.projectId && new ObjectId(parsed.data.projectId);
   const planId = parsed.data.planId && new ObjectId(parsed.data.planId);
   try {
-    if (!(await isProjectAllowed(user.id, projectId))) return PROJECT_ERROR;
-    if (!(await isPlanAllowed(user.id, planId))) return PLAN_ERROR;
+    if (!(await isProjectAllowed(user.id, projectId))) return getProjectError(t);
+    if (!(await isPlanAllowed(user.id, planId))) return getPlanError(t);
     const collection = await getTasksCollection();
     // The [ ] lets the update read the old status. $literal keeps text that starts
     // with "$" as text.
@@ -125,10 +134,10 @@ export async function updateTask(input) {
         },
       },
     ]);
-    if (result.matchedCount === 0) return NOT_FOUND_ERROR;
+    if (result.matchedCount === 0) return getNotFoundError(t);
   } catch (error) {
     console.error("Updating a task failed:", error);
-    return SAVE_ERROR;
+    return getSaveError(t);
   }
 
   refreshPages();
@@ -138,7 +147,8 @@ export async function updateTask(input) {
 // For the tick box
 export async function setTaskStatus(input) {
   const user = await requireUser();
-  const parsed = setStatusSchema.safeParse(input);
+  const t = await getT();
+  const parsed = getSetStatusSchema(t).safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const { id, status } = parsed.data;
@@ -147,10 +157,10 @@ export async function setTaskStatus(input) {
     const result = await collection.updateOne({ _id: new ObjectId(id), userId: user.id }, [
       { $set: { status, completedDate: getCompletedDateUpdate(status) } },
     ]);
-    if (result.matchedCount === 0) return NOT_FOUND_ERROR;
+    if (result.matchedCount === 0) return getNotFoundError(t);
   } catch (error) {
     console.error("Changing a task's status failed:", error);
-    return SAVE_ERROR;
+    return getSaveError(t);
   }
 
   refreshPages();
@@ -159,7 +169,8 @@ export async function setTaskStatus(input) {
 
 export async function deleteTask(id) {
   const user = await requireUser();
-  const parsed = taskId.safeParse(id);
+  const t = await getT();
+  const parsed = getIdSchema(t).safeParse(id);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   try {
@@ -168,7 +179,7 @@ export async function deleteTask(id) {
     await collection.deleteOne({ _id: new ObjectId(parsed.data), userId: user.id });
   } catch (error) {
     console.error("Deleting a task failed:", error);
-    return { error: "Couldn't delete the task. Please try again." };
+    return { error: t("Couldn't delete the task. Please try again.") };
   }
 
   refreshPages();

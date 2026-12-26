@@ -1,17 +1,22 @@
 import ProjectsManager from "@/components/projects/ProjectsManager";
+import { getT } from "@/lib/language";
 import { requireUser } from "@/lib/session";
 import { getProjects } from "@/queries/projects";
 
-export const metadata = { title: "Projects" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Projects") };
+}
 
 export default async function ProjectsPage() {
   await requireUser();
+  const t = await getT();
   const projects = await getProjects();
 
   return (
     <>
-      <h1 className="font-title text-2xl">Projects</h1>
-      <p className="mt-1 text-muted">Groups for your tasks.</p>
+      <h1 className="font-title text-2xl">{t("Projects")}</h1>
+      <p className="mt-1 text-muted">{t("Groups for your tasks.")}</p>
       <ProjectsManager projects={projects} />
     </>
   );

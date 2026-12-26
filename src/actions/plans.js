@@ -4,6 +4,8 @@ import { ObjectId } from "mongodb";
 import { z } from "zod";
 import { formatDate, getDhakaToday } from "@/lib/dates";
 import { client } from "@/lib/db";
+import { toEnglishDigits } from "@/lib/i18n";
+import { getLanguage, getT } from "@/lib/language";
 import {
   PLAN_KINDS, PLAN_NOTE_MAX, PLAN_NUMBER_DIGITS, PLAN_TITLE_MAX, PLAN_UNIT_MAX, getPlanDatesError,
 } from "@/lib/plans";
@@ -16,64 +18,70 @@ import { dateSchema, idSchema, lineSchema, noteSchema } from "@/lib/validation";
 // Zod drops unknown fields, so a userId sent by the browser is never used.
 // Each action returns { ok: true } or { error: "message for the user" }.
 
-const planId = idSchema("This plan is not valid.");
-const entryId = idSchema("This entry is not valid.");
-const kindSchema = z.enum(Object.keys(PLAN_KINDS), "Choose how to count progress.");
+// The rules are functions, because their messages are in the user's language.
 
-// The number text the user typed, turned into a number
+const getPlanIdSchema = (t) => idSchema(t("This plan is not valid."));
+const getEntryIdSchema = (t) => idSchema(t("This entry is not valid."));
+const getKindSchema = (t) => z.enum(Object.keys(PLAN_KINDS), t("Choose how to count progress."));
+
+// The number text the user typed, turned into a number. Bangla digits are fine too.
 const wholeNumberSchema = (message) =>
   z
     .string(message)
-    .trim()
-    .regex(new RegExp(`^\\d{1,${PLAN_NUMBER_DIGITS}}$`), message)
+    .transform((text) => toEnglishDigits(text).trim())
+    .pipe(z.string().regex(new RegExp(`^\\d{1,${PLAN_NUMBER_DIGITS}}$`), message))
     .transform(Number)
     .refine((number) => number > 0, message);
 
-const tasksPlanSchema = z.object({
-  title: lineSchema(
-    PLAN_TITLE_MAX,
-    "Enter a goal.",
-    `Use ${PLAN_TITLE_MAX} characters or fewer in the goal.`,
-  ),
-  startDate: dateSchema("Choose a valid start date."),
-  endDate: dateSchema("Choose a valid end date."),
-  note: noteSchema(PLAN_NOTE_MAX),
-});
+const getTasksPlanSchema = (t) =>
+  z.object({
+    title: lineSchema(
+      PLAN_TITLE_MAX,
+      t("Enter a goal."),
+      t("Use {max} characters or fewer in the goal.", { max: PLAN_TITLE_MAX }),
+    ),
+    startDate: dateSchema(t("Choose a valid start date.")),
+    endDate: dateSchema(t("Choose a valid end date.")),
+    note: noteSchema(PLAN_NOTE_MAX, t),
+  });
 
-const numberPlanSchema = tasksPlanSchema.extend({
-  target: wholeNumberSchema("Enter the number to reach, as a whole number above 0."),
-  unit: lineSchema(
-    PLAN_UNIT_MAX,
-    "Enter what you count, such as books.",
-    `Use ${PLAN_UNIT_MAX} characters or fewer for what you count.`,
-  ),
-});
+const getNumberPlanSchema = (t) =>
+  getTasksPlanSchema(t).extend({
+    target: wholeNumberSchema(t("Enter the number to reach, as a whole number above 0.")),
+    unit: lineSchema(
+      PLAN_UNIT_MAX,
+      t("Enter what you count, such as books."),
+      t("Use {max} characters or fewer for what you count.", { max: PLAN_UNIT_MAX }),
+    ),
+  });
 
-const entrySchema = z.object({
-  planId,
-  amount: wholeNumberSchema("Enter a whole number above 0."),
-  date: dateSchema("Choose a valid date."),
-});
+const getEntrySchema = (t) =>
+  z.object({
+    planId: getPlanIdSchema(t),
+    amount: wholeNumberSchema(t("Enter a whole number above 0.")),
+    date: dateSchema(t("Choose a valid date.")),
+  });
 
-const SAVE_ERROR = { error: "Couldn't save the plan. Please try again." };
-const NOT_FOUND_ERROR = { error: "This plan no longer exists." };
+const getSaveError = (t) => ({ error: t("Couldn't save the plan. Please try again.") });
+const getNotFoundError = (t) => ({ error: t("This plan no longer exists.") });
 
 // Returns { details } to save, or { error }
-function parseDetails(input, kind) {
-  const schema = kind === "number" ? numberPlanSchema : tasksPlanSchema;
+function parseDetails(input, kind, language, t) {
+  const schema = kind === "number" ? getNumberPlanSchema(t) : getTasksPlanSchema(t);
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
-  const error = getPlanDatesError(parsed.data.startDate, parsed.data.endDate);
+  const error = getPlanDatesError(parsed.data, language, t);
   if (error) return { error };
   return { details: { target: null, unit: "", ...parsed.data } };
 }
 
 export async function createPlan(input) {
   const user = await requireUser();
-  const kind = kindSchema.safeParse(input?.kind);
+  const t = await getT();
+  const kind = getKindSchema(t).safeParse(input?.kind);
   if (!kind.success) return { error: kind.error.issues[0].message };
-  const { details, error } = parseDetails(input, kind.data);
+  const { details, error } = parseDetails(input, kind.data, await getLanguage(), t);
   if (error) return { error };
 
   try {
@@ -86,7 +94,7 @@ export async function createPlan(input) {
     });
   } catch (error) {
     console.error("Creating a plan failed:", error);
-    return SAVE_ERROR;
+    return getSaveError(t);
   }
 
   refreshPages();
@@ -95,17 +103,18 @@ export async function createPlan(input) {
 
 export async function updatePlan(input) {
   const user = await requireUser();
-  const id = planId.safeParse(input?.id);
+  const t = await getT();
+  const id = getPlanIdSchema(t).safeParse(input?.id);
   if (!id.success) return { error: id.error.issues[0].message };
 
   const _id = new ObjectId(id.data);
   try {
     const collection = await getPlansCollection();
     const plan = await collection.findOne({ _id, userId: user.id });
-    if (!plan) return NOT_FOUND_ERROR;
+    if (!plan) return getNotFoundError(t);
 
     // The saved kind, not one from the browser: it can't be changed
-    const { details, error } = parseDetails(input, plan.kind);
+    const { details, error } = parseDetails(input, plan.kind, await getLanguage(), t);
     if (error) return { error };
 
     // Every entry must stay inside the plan's dates
@@ -117,15 +126,23 @@ export async function updatePlan(input) {
     });
     if (outside > 0) {
       return {
-        error: `${outside === 1 ? "1 amount you added is" : `${outside} amounts you added are`} outside these dates. Choose other dates, or delete ${outside === 1 ? "it" : "them"} first.`,
+        error:
+          outside === 1
+            ? t(
+                "1 amount you added is outside these dates. Choose other dates, or delete it first.",
+              )
+            : t(
+                "{count} amounts you added are outside these dates. Choose other dates, or delete them first.",
+                { count: outside },
+              ),
       };
     }
 
     const result = await collection.updateOne({ _id, userId: user.id }, { $set: details });
-    if (result.matchedCount === 0) return NOT_FOUND_ERROR;
+    if (result.matchedCount === 0) return getNotFoundError(t);
   } catch (error) {
     console.error("Updating a plan failed:", error);
-    return SAVE_ERROR;
+    return getSaveError(t);
   }
 
   refreshPages();
@@ -135,7 +152,8 @@ export async function updatePlan(input) {
 // Deletes the plan and its entries. Its tasks stay, without a plan.
 export async function deletePlan(id) {
   const user = await requireUser();
-  const parsed = planId.safeParse(id);
+  const t = await getT();
+  const parsed = getPlanIdSchema(t).safeParse(id);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const _id = new ObjectId(parsed.data);
@@ -157,7 +175,7 @@ export async function deletePlan(id) {
     );
   } catch (error) {
     console.error("Deleting a plan failed:", error);
-    return { error: "Couldn't delete the plan. Please try again." };
+    return { error: t("Couldn't delete the plan. Please try again.") };
   }
 
   refreshPages();
@@ -166,7 +184,8 @@ export async function deletePlan(id) {
 
 export async function createPlanEntry(input) {
   const user = await requireUser();
-  const parsed = entrySchema.safeParse(input);
+  const t = await getT();
+  const parsed = getEntrySchema(t).safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const { amount, date } = parsed.data;
@@ -174,12 +193,18 @@ export async function createPlanEntry(input) {
   try {
     const plans = await getPlansCollection();
     const plan = await plans.findOne({ _id, userId: user.id, kind: "number" });
-    if (!plan) return NOT_FOUND_ERROR;
+    if (!plan) return getNotFoundError(t);
 
-    if (date > getDhakaToday()) return { error: "The date can't be in the future." };
+    if (date > getDhakaToday()) {
+      return { error: t("The date can't be in the future.") };
+    }
     if (date < plan.startDate || date > plan.endDate) {
+      const language = await getLanguage();
       return {
-        error: `Choose a date from ${formatDate(plan.startDate)} to ${formatDate(plan.endDate)}.`,
+        error: t("Choose a date from {start} to {end}.", {
+          start: formatDate(plan.startDate, language),
+          end: formatDate(plan.endDate, language),
+        }),
       };
     }
 
@@ -187,7 +212,7 @@ export async function createPlanEntry(input) {
     await entries.insertOne({ userId: user.id, planId: _id, amount, date, createdAt: new Date() });
   } catch (error) {
     console.error("Adding a plan entry failed:", error);
-    return { error: "Couldn't add this. Please try again." };
+    return { error: t("Couldn't add this. Please try again.") };
   }
 
   refreshPages();
@@ -196,7 +221,8 @@ export async function createPlanEntry(input) {
 
 export async function deletePlanEntry(id) {
   const user = await requireUser();
-  const parsed = entryId.safeParse(id);
+  const t = await getT();
+  const parsed = getEntryIdSchema(t).safeParse(id);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   try {
@@ -205,7 +231,7 @@ export async function deletePlanEntry(id) {
     await entries.deleteOne({ _id: new ObjectId(parsed.data), userId: user.id });
   } catch (error) {
     console.error("Deleting a plan entry failed:", error);
-    return { error: "Couldn't delete this. Please try again." };
+    return { error: t("Couldn't delete this. Please try again.") };
   }
 
   refreshPages();

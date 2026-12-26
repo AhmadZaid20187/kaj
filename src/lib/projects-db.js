@@ -26,14 +26,14 @@ export async function getProjectsCollection() {
 
 // Adds the defaults a user doesn't have yet, so running it twice is safe.
 // Returns how many were added.
-export async function addDefaultProjects(userId) {
+export async function addDefaultProjects(userId, language = "en") {
   const collection = await getProjectsCollection();
   const createdAt = new Date();
 
   const result = await collection.bulkWrite(
-    DEFAULT_PROJECTS.map(({ name, icon, color }) => ({
+    DEFAULT_PROJECTS.map(({ names, icon, color }) => ({
       updateOne: {
-        filter: { userId, name },
+        filter: { userId, name: names[language] },
         update: { $setOnInsert: { icon, color, createdAt } },
         upsert: true,
         collation: PROJECT_COLLATION,

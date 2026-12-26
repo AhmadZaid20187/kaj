@@ -1,11 +1,16 @@
+"use client";
+
 import { Skeleton } from "@heroui/react";
+import { useLanguage } from "@/components/language/LanguageProvider";
 
 // This page is in the (overview) folder so the other dashboard pages don't use this
 // loading screen. The folder name is not part of the address.
 export default function OverviewLoading() {
+  const { t } = useLanguage();
+
   return (
     <div role="status">
-      <span className="sr-only">Loading overview</span>
+      <span className="sr-only">{t("Loading overview")}</span>
       <Skeleton className="h-8 w-48 max-w-full rounded-lg" />
       <Skeleton className="mt-2 h-5 w-64 max-w-full rounded-lg" />
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">

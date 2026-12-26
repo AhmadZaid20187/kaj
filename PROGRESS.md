@@ -21,6 +21,8 @@ Kaj is a personal task and plan tracker. Users will add tasks and group them in 
 - Daily tasks, part 2: the Overview page shows how many daily tasks are done today, the ones missed yesterday with a tick box, and the ones missed on the 6 days before that. A task is never missed before its start date, and all of it is worked out from the ticks.
 - New look, stage 1: dark, warm colors with amber as the only accent, and new fonts (Hind Siliguri, and Tiro Bangla for page titles).
 - New look, stage 2: the Daily page looks like a notebook page, with the times on the left, a thin line, a "now" marker in Dhaka time, and a line through done tasks. The Overview uses the same rows.
+- Bangla, stage 1: a BN / EN switch, remembered in a cookie, with Bangla digits and dates. The menu and the Daily page are in Bangla.
+- Bangla, stage 2: everything else is in Bangla too, with the errors from the server and from login. Fields show our own error messages, not the browser's. Bangla digits can be typed in plans. New users get the four default projects in the language they sign up with. `node scripts/check-bangla.mjs` finds missing and unused texts.
 
 ## Next
 

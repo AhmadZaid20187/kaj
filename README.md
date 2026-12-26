@@ -16,6 +16,8 @@ and see how far you are.
   is late, a chart of the tasks finished in the last 14 days, and your active plans.
 - **Account:** sign up and log in with email and password or with Google, connect Google later, change
   your name and password, or delete your account with all its data.
+- **Bangla and English:** a BN / EN switch on every page, with Bangla digits and dates. The choice is
+  remembered in a cookie. What users write is never translated.
 - Works on phones, tablets and computers, and has loading, empty and error states.
 
 ## Tech stack
@@ -53,6 +55,10 @@ and so does a local replica set.
    ```
 
 `npm run lint` checks the code, and `npm run build` makes the production build.
+
+The Bangla text is in `src/messages/bn.js`, and its keys are the English texts in the code.
+`node scripts/check-bangla.mjs` lists the texts that have no Bangla yet and the ones that are no longer
+used.
 
 ## Environment variables
 

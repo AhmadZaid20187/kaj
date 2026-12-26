@@ -2,32 +2,35 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, FieldError, Form, Input, Label, Spinner, TextField, toast } from "@heroui/react";
+import { Button, Form, Input, Label, Spinner, TextField, toast } from "@heroui/react";
+import { useLanguage } from "@/components/language/LanguageProvider";
+import FieldMessage from "@/components/ui/FieldMessage";
 import { authClient } from "@/lib/auth-client";
-import { getAuthError } from "@/lib/auth-errors";
+import { getAuthErrorCode, getAuthMessage } from "@/lib/auth-errors";
 import { USER_NAME_MAX } from "@/lib/user";
 
 export default function NameForm({ name: savedName }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const [name, setName] = useState(savedName);
-  const [error, setError] = useState("");
+  const [errorCode, setErrorCode] = useState("");
   const [isPending, setIsPending] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
     if (isPending) return;
-    setError("");
+    setErrorCode("");
     setIsPending(true);
 
     const cleanName = name.trim();
-    const message = await getAuthError(authClient.updateUser({ name: cleanName }));
+    const code = await getAuthErrorCode(authClient.updateUser({ name: cleanName }));
     setIsPending(false);
-    if (message) {
-      setError(message);
+    if (code) {
+      setErrorCode(code);
       return;
     }
     setName(cleanName);
-    toast.success("Name saved.");
+    toast.success(t("Name saved."));
     router.refresh(); // the top bar shows the name too
   }
 
@@ -40,20 +43,20 @@ export default function NameForm({ name: savedName }) {
         fullWidth
         maxLength={USER_NAME_MAX}
         autoComplete="name"
-        validate={(value) => (value && !value.trim() ? "Enter your name." : null)}
+        validate={(value) => (value && !value.trim() ? t("Enter your name.") : null)}
       >
-        <Label>Name</Label>
+        <Label>{t("Name")}</Label>
         <Input variant="secondary" />
-        <FieldError />
+        <FieldMessage />
       </TextField>
-      {error && (
+      {errorCode && (
         <p role="alert" className="text-sm text-danger">
-          {error}
+          {getAuthMessage(errorCode, t)}
         </p>
       )}
       <Button type="submit" isPending={isPending} isDisabled={name.trim() === savedName}>
-        {isPending && <Spinner color="current" size="sm" />}
-        Save name
+        {isPending && <Spinner color="current" size="sm" aria-label={t("Loading")} />}
+        {t("Save name")}
       </Button>
     </Form>
   );

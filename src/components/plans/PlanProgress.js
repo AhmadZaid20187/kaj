@@ -2,33 +2,37 @@
 
 import { ProgressBar } from "@heroui/react";
 import { CalendarClock, CalendarX, CircleCheck, ListPlus, TriangleAlert, Trophy } from "lucide-react";
+import { useLanguage } from "@/components/language/LanguageProvider";
+import { formatNumber, markText } from "@/lib/i18n";
 import { formatDone } from "@/lib/plans";
 
 // One for each status from getProgress() in src/lib/plan-progress.js
 const STATUSES = {
-  achieved: { label: "Achieved", icon: Trophy, textClass: "text-green-400" },
-  notStarted: { label: "Not started", icon: CalendarClock, textClass: "text-muted" },
-  ended: { label: "Ended", icon: CalendarX, textClass: "text-red-400" },
-  noTasks: { label: "Add tasks to this plan", icon: ListPlus, textClass: "text-muted" },
-  behind: { label: "Behind", icon: TriangleAlert, textClass: "text-amber-400" },
-  onTrack: { label: "On track", icon: CircleCheck, textClass: "text-green-400" },
+  achieved: { label: markText("Achieved"), icon: Trophy, textClass: "text-green-400" },
+  notStarted: { label: markText("Not started"), icon: CalendarClock, textClass: "text-muted" },
+  ended: { label: markText("Ended"), icon: CalendarX, textClass: "text-red-400" },
+  noTasks: { label: markText("Add tasks to this plan"), icon: ListPlus, textClass: "text-muted" },
+  behind: { label: markText("Behind"), icon: TriangleAlert, textClass: "text-amber-400" },
+  onTrack: { label: markText("On track"), icon: CircleCheck, textClass: "text-green-400" },
 };
 
 // "7 of 12 books", the percent, the bar and the status in words
 export default function PlanProgress({ plan }) {
+  const { language, t } = useLanguage();
   const { title, percent, planned, status } = plan;
   const { label, icon: Icon, textClass } = STATUSES[status];
+  const percentText = `${formatNumber(percent, language)}%`;
 
   return (
     <div className="text-sm">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="min-w-0 wrap-anywhere">{formatDone(plan)}</p>
-        <p className="text-base font-semibold tabular-nums">{percent}%</p>
+        <p className="min-w-0 wrap-anywhere">{formatDone(plan, language, t)}</p>
+        <p className="text-base font-semibold tabular-nums">{percentText}</p>
       </div>
       <ProgressBar
-        aria-label={`Progress of ${title}`}
+        aria-label={t("Progress of {title}", { title })}
         value={percent}
-        valueLabel={`${percent}%`}
+        valueLabel={percentText}
         color={status === "achieved" ? "success" : "accent"}
         className="mt-2"
       >
@@ -39,10 +43,10 @@ export default function PlanProgress({ plan }) {
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <p className={`flex items-center gap-1.5 font-medium ${textClass}`}>
           <Icon aria-hidden="true" className="size-4 shrink-0" />
-          {label}
+          {t(label)}
         </p>
         {(status === "behind" || status === "onTrack") && (
-          <p className="text-muted">Planned by today: {planned}%</p>
+          <p className="text-muted">{t("Planned by today: {percent}%", { percent: planned })}</p>
         )}
       </div>
     </div>

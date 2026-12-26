@@ -4,12 +4,14 @@ import { useState } from "react";
 import { Button, Modal } from "@heroui/react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { deleteProject } from "@/actions/projects";
+import { useLanguage } from "@/components/language/LanguageProvider";
 import ProjectForm from "@/components/projects/ProjectForm";
 import ProjectIcon from "@/components/projects/ProjectIcon";
 import ConfirmDelete from "@/components/ui/ConfirmDelete";
 import EmptyState from "@/components/ui/EmptyState";
 
 export default function ProjectsManager({ projects }) {
+  const { t } = useLanguage();
   // What the modals show is kept apart from whether they are open, so the
   // content doesn't disappear during the closing animation
   const [toEdit, setToEdit] = useState(null); // null when adding
@@ -31,11 +33,11 @@ export default function ProjectsManager({ projects }) {
     <>
       <Button className="mt-4" onPress={() => openForm(null)}>
         <Plus aria-hidden="true" className="size-4" />
-        Add project
+        {t("Add project")}
       </Button>
 
       {projects.length === 0 ? (
-        <EmptyState title="No projects yet" text="Add one to group your tasks." />
+        <EmptyState title={t("No projects yet")} text={t("Add one to group your tasks.")} />
       ) : (
         <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {projects.map((project) => (
@@ -47,7 +49,7 @@ export default function ProjectsManager({ projects }) {
                   isIconOnly
                   size="sm"
                   variant="ghost"
-                  aria-label={`Edit ${project.name}`}
+                  aria-label={t("Edit {title}", { title: project.name })}
                   onPress={() => openForm(project)}
                 >
                   <Pencil aria-hidden="true" className="size-4" />
@@ -56,7 +58,7 @@ export default function ProjectsManager({ projects }) {
                   isIconOnly
                   size="sm"
                   variant="ghost"
-                  aria-label={`Delete ${project.name}`}
+                  aria-label={t("Delete {title}", { title: project.name })}
                   onPress={() => openDelete(project)}
                 >
                   <Trash2 aria-hidden="true" className="size-4" />
@@ -70,7 +72,7 @@ export default function ProjectsManager({ projects }) {
       <Modal.Backdrop isOpen={isFormOpen} onOpenChange={setIsFormOpen}>
         <Modal.Container>
           <Modal.Dialog className="sm:max-w-md">
-            <Modal.CloseTrigger />
+            <Modal.CloseTrigger aria-label={t("Close")} />
             <ProjectForm project={toEdit} onClose={() => setIsFormOpen(false)} />
           </Modal.Dialog>
         </Modal.Container>
@@ -80,11 +82,11 @@ export default function ProjectsManager({ projects }) {
       <ConfirmDelete
         isOpen={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}
-        title={`Delete ${toDelete?.name}?`}
-        successText="Project deleted."
+        title={t("Delete {title}?", { title: toDelete?.name ?? "" })}
+        successText={t("Project deleted.")}
         onDelete={() => deleteProject(toDelete?.id)}
       >
-        <p>This project will be deleted. You can&apos;t undo this.</p>
+        <p>{t("This project will be deleted. You can't undo this.")}</p>
       </ConfirmDelete>
     </>
   );

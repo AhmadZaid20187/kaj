@@ -45,7 +45,7 @@ function DialogContent({ title, children, successText, onDelete, onClose }) {
           {t("Cancel")}
         </Button>
         <Button variant="danger" isPending={isPending} onPress={handleDelete}>
-          {isPending && <Spinner color="current" size="sm" />}
+          {isPending && <Spinner color="current" size="sm" aria-label={t("Loading")} />}
           {t("Delete")}
         </Button>
       </AlertDialog.Footer>

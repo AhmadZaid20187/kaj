@@ -1,6 +1,7 @@
 "use client";
 
-import { Description, FieldError, Input, Label, TextField } from "@heroui/react";
+import { Description, Input, Label, TextField } from "@heroui/react";
+import FieldMessage from "@/components/ui/FieldMessage";
 import { PASSWORD_MAX } from "@/lib/user";
 
 // description and the other props (value, onChange, autoComplete, validate...)
@@ -11,7 +12,7 @@ export default function PasswordField({ label, description, ...props }) {
       <Label>{label}</Label>
       <Input variant="secondary" />
       {description && <Description>{description}</Description>}
-      <FieldError />
+      <FieldMessage minLength={props.minLength} />
     </TextField>
   );
 }

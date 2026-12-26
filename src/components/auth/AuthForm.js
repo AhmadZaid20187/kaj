@@ -3,39 +3,40 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button, Card, Description, FieldError, Form, Input, Label, Spinner, TextField, toast } from "@heroui/react";
+import { Button, Card, Description, Form, Input, Label, Spinner, TextField, toast } from "@heroui/react";
 import GoogleButton from "@/components/auth/GoogleButton";
+import { useLanguage } from "@/components/language/LanguageProvider";
+import FieldMessage from "@/components/ui/FieldMessage";
+import TextWithLink from "@/components/ui/TextWithLink";
 import { authClient } from "@/lib/auth-client";
-import { getAuthError } from "@/lib/auth-errors";
+import { getAuthErrorCode, getAuthMessage } from "@/lib/auth-errors";
 import { isFullEmail, PASSWORD_MAX, PASSWORD_MIN, USER_NAME_MAX } from "@/lib/user";
 
-const TEXT = {
-  login: {
-    title: "Log in",
-    description: "Welcome back.",
-    button: "Log in",
-    question: "New to Kaj?",
-    link: { href: "/register", label: "Create an account" },
-  },
-  register: {
-    title: "Create account",
-    description: "Set up your Kaj account.",
-    button: "Create account",
-    question: "Already have an account?",
-    link: { href: "/login", label: "Log in" },
-  },
-};
-
-// One form for /login and /register. googleError is the message after a Google
-// login that failed. /login first asks for the email only. It never checks if the
+// One form for /login and /register. googleErrorCode is set after a Google login
+// that failed. /login first asks for the email only. It never checks if the
 // email has an account, because that would show strangers who uses Kaj.
-export default function AuthForm({ mode, hasGoogle, googleError = "" }) {
+export default function AuthForm({ mode, hasGoogle, googleErrorCode = "" }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const emailRef = useRef(null);
-  const [error, setError] = useState(googleError);
+  const [errorCode, setErrorCode] = useState(googleErrorCode);
   const [isPending, setIsPending] = useState(false);
   const isRegister = mode === "register";
-  const text = TEXT[mode];
+  const text = isRegister
+    ? {
+        title: t("Create account"),
+        description: t("Set up your Kaj account."),
+        button: t("Create account"),
+        question: t("Already have an account?"),
+        link: { href: "/login", label: t("Log in") },
+      }
+    : {
+        title: t("Log in"),
+        description: t("Welcome back."),
+        button: t("Log in"),
+        question: t("New to Kaj?"),
+        link: { href: "/register", label: t("Create an account") },
+      };
   // Once shown it stays, so correcting the email doesn't clear the password
   const [showPassword, setShowPassword] = useState(isRegister);
 
@@ -61,21 +62,21 @@ export default function AuthForm({ mode, hasGoogle, googleError = "" }) {
     const form = new FormData(event.currentTarget);
     const password = form.get("password");
 
-    setError("");
+    setErrorCode("");
     setIsPending(true);
 
-    const message = await getAuthError(
+    const code = await getAuthErrorCode(
       isRegister
         ? authClient.signUp.email({ name: form.get("name").trim(), email: email.trim(), password })
         : authClient.signIn.email({ email: email.trim(), password }),
     );
-    if (message) {
-      setError(message);
+    if (code) {
+      setErrorCode(code);
       setIsPending(false);
       return;
     }
 
-    toast.success(isRegister ? "Account created." : "You are logged in.");
+    toast.success(isRegister ? t("Account created.") : t("You are logged in."));
     // The button stays in its loading state until the dashboard opens
     router.replace("/dashboard");
     router.refresh();
@@ -92,10 +93,10 @@ export default function AuthForm({ mode, hasGoogle, googleError = "" }) {
         {hasGoogle && (
           <>
             <GoogleButton fullWidth callbackURL="/dashboard" errorCallbackURL={`/${mode}`}>
-              Continue with Google
+              {t("Continue with Google")}
             </GoogleButton>
             <p className="my-4 flex items-center gap-3 text-sm text-muted before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
-              or
+              {t("or")}
             </p>
           </>
         )}
@@ -108,11 +109,11 @@ export default function AuthForm({ mode, hasGoogle, googleError = "" }) {
               fullWidth
               maxLength={USER_NAME_MAX}
               autoComplete="name"
-              validate={(value) => (value && !value.trim() ? "Enter your name." : null)}
+              validate={(value) => (value && !value.trim() ? t("Enter your name.") : null)}
             >
-              <Label>Name</Label>
+              <Label>{t("Name")}</Label>
               <Input variant="secondary" />
-              <FieldError />
+              <FieldMessage />
             </TextField>
           )}
 
@@ -125,7 +126,7 @@ export default function AuthForm({ mode, hasGoogle, googleError = "" }) {
             value={email}
             onChange={checkEmail}
           >
-            <Label>Email</Label>
+            <Label>{t("Email")}</Label>
             <Input
               ref={emailRef}
               variant="secondary"
@@ -133,7 +134,7 @@ export default function AuthForm({ mode, hasGoogle, googleError = "" }) {
               className="autofill-check"
               onAnimationStart={checkEmail}
             />
-            <FieldError />
+            <FieldMessage />
           </TextField>
 
           {showPassword && (
@@ -146,22 +147,24 @@ export default function AuthForm({ mode, hasGoogle, googleError = "" }) {
               maxLength={PASSWORD_MAX}
               autoComplete={isRegister ? "new-password" : "current-password"}
             >
-              <Label>Password</Label>
+              <Label>{t("Password")}</Label>
               <Input variant="secondary" />
-              {isRegister && <Description>At least {PASSWORD_MIN} characters</Description>}
-              <FieldError />
+              {isRegister && (
+                <Description>{t("At least {min} characters", { min: PASSWORD_MIN })}</Description>
+              )}
+              <FieldMessage minLength={PASSWORD_MIN} />
             </TextField>
           )}
 
-          {error && (
+          {errorCode && (
             <p role="alert" className="text-sm text-danger">
-              {error}
+              {getAuthMessage(errorCode, t)}
             </p>
           )}
 
           <Button type="submit" fullWidth isPending={isPending}>
-            {isPending && <Spinner color="current" size="sm" />}
-            {showPassword ? text.button : "Continue"}
+            {isPending && <Spinner color="current" size="sm" aria-label={t("Loading")} />}
+            {showPassword ? text.button : t("Continue")}
           </Button>
         </Form>
       </Card.Content>
@@ -178,13 +181,14 @@ export default function AuthForm({ mode, hasGoogle, googleError = "" }) {
         </p>
         {isRegister && (
           <p className="text-center text-muted">
-            See what Kaj saves in{" "}
-            <Link
-              href="/privacy"
-              className="-my-2.5 inline-block py-2.5 underline underline-offset-4 hover:text-foreground"
-            >
-              Privacy
-            </Link>
+            <TextWithLink text={t("See what Kaj saves in {link}")}>
+              <Link
+                href="/privacy"
+                className="-my-2.5 inline-block py-2.5 underline underline-offset-4 hover:text-foreground"
+              >
+                {t("Privacy")}
+              </Link>
+            </TextWithLink>
           </p>
         )}
       </Card.Footer>

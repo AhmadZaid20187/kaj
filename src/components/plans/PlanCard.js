@@ -1,9 +1,14 @@
+"use client";
+
 import Link from "next/link";
+import { useLanguage } from "@/components/language/LanguageProvider";
 import PlanProgress from "@/components/plans/PlanProgress";
 import { formatDate } from "@/lib/dates";
 
 // A plan in a list, with a link to its own page. children are the buttons, if any.
 export default function PlanCard({ plan, heading: Heading = "h2", children }) {
+  const { language, t } = useLanguage();
+
   return (
     <li className="flex min-w-0 flex-col justify-between gap-4 rounded-2xl bg-surface p-4">
       <div className="flex items-start gap-3">
@@ -17,7 +22,10 @@ export default function PlanCard({ plan, heading: Heading = "h2", children }) {
             </Link>
           </Heading>
           <p className="text-sm text-muted">
-            {formatDate(plan.startDate)} to {formatDate(plan.endDate)}
+            {t("{start} to {end}", {
+              start: formatDate(plan.startDate, language),
+              end: formatDate(plan.endDate, language),
+            })}
           </p>
         </div>
         {children && <div className="flex">{children}</div>}
