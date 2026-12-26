@@ -27,7 +27,7 @@ export default async function RootLayout({ children }) {
   const language = await getLanguage();
 
   return (
-    <html lang={language} className={`dark ${fontVariables} h-full antialiased`}>
+    <html lang={language} className={`${fontVariables} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <LanguageProvider language={language} messages={getMessages(language)}>
           {children}

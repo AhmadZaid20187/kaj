@@ -53,7 +53,7 @@ export default async function PrivacyPage() {
         <LanguageSwitch />
       </header>
 
-      <h1 className="font-title mt-10 text-3xl">{t("Privacy")}</h1>
+      <h1 className="mt-10 text-3xl font-semibold tracking-tight">{t("Privacy")}</h1>
       <p className="mt-2 text-muted">{t(UPDATED)}</p>
 
       <div className="mt-8 flex flex-col gap-8 leading-relaxed">

@@ -14,7 +14,7 @@ export default function ErrorMessage({ error, retry, link }) {
 
   return (
     <div role="alert" className="mx-auto max-w-md px-4 py-16 text-center">
-      <h1 className="font-title text-2xl">{t("Something went wrong")}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{t("Something went wrong")}</h1>
       <p className="mt-2 text-muted">
         {t(
           "This page couldn't be loaded. Check your internet and try again. Your saved data is not affected.",

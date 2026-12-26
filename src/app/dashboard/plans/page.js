@@ -16,7 +16,7 @@ export default async function PlansPage() {
 
   return (
     <>
-      <h1 className="font-title text-2xl">{t("Plans")}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{t("Plans")}</h1>
       <p className="mt-1 text-muted">{t("Your goals for the next months.")}</p>
       <PlansManager plans={plans} today={getDhakaToday()} />
     </>

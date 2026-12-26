@@ -49,7 +49,7 @@ export default async function PlanPage({ params }) {
         <ArrowLeft aria-hidden="true" className="size-4" />
         {t("All plans")}
       </Link>
-      <h1 className="font-title text-2xl wrap-anywhere">{plan.title}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{plan.title}</h1>
       <p className="mt-1 text-muted">
         {t("{start} to {end}", {
           start: formatDate(plan.startDate, language),

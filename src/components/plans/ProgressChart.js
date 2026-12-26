@@ -9,8 +9,8 @@ import { formatNumber, markText } from "@/lib/i18n";
 
 // Different line styles too, so the lines can be told apart without the colors
 const SERIES = [
-  { key: "achieved", name: markText("Achieved|chart"), color: "var(--accent)" },
-  { key: "planned", name: markText("Planned"), color: "var(--muted)", dash: "6 4" },
+  { key: "achieved", name: markText("Achieved|chart"), color: "#0369e0" },
+  { key: "planned", name: markText("Planned"), color: "#62626b", dash: "6 4" },
 ];
 
 const TICK = { fill: "var(--muted)", fontSize: 12 };
@@ -39,7 +39,7 @@ function PointTooltip({ active, payload, startDate }) {
   if (!active || !payload?.length) return null;
   const point = payload[0].payload;
   return (
-    <div className="w-max rounded-xl border bg-overlay px-3 py-2 text-sm">
+    <div className="w-max rounded-xl bg-overlay px-3 py-2 text-sm shadow-lg">
       <p className="mb-1 text-muted">{getPointName(point, startDate, language, t)}</p>
       {SERIES.map(({ key, name, color, dash }) => (
         <p key={key} className="flex items-center gap-2">

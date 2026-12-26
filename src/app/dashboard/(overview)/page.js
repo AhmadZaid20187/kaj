@@ -57,7 +57,7 @@ export default async function OverviewPage() {
 
   return (
     <>
-      <h1 className="font-title text-2xl wrap-anywhere">{t("Hello, {name}", { name: user.name })}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{t("Hello, {name}", { name: user.name })}</h1>
       <p className="mt-1 text-muted">{t("Your tasks and plans at a glance.")}</p>
 
       <SummaryCards {...overview} />

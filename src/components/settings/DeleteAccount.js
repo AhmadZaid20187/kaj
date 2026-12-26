@@ -83,7 +83,7 @@ function DeleteForm({ email, hasPassword, hasGoogle, isPending, setIsPending, on
           className="min-h-10 justify-center"
         >
           <Checkbox.Content>
-            <Checkbox.Control className="border border-(--control-border)">
+            <Checkbox.Control className="border border-muted">
               <Checkbox.Indicator />
             </Checkbox.Control>
             {t("Yes, delete my account and all my data")}
