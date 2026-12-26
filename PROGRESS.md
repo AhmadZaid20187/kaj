@@ -14,9 +14,10 @@ Kaj is a personal task and plan tracker. Users will add tasks and group them in 
 - Plans and goals: plans from one month to one year that count finished tasks or a number, with a percent, a status and a "Progress over time" chart. Tasks can be linked to a plan. Progress is always worked out from the tasks and amounts, never saved.
 - Search and filters on the Tasks page: search in the title and note, and filter by status, priority, project and due date. The filters are kept in the page address. "Show more" shows 20 more done tasks.
 - Overview: four number cards that open the right task list, the tasks for today and the late ones with a tick box, a chart of finished tasks in the last 14 days, and the active plans.
+- Settings: change the name and password, or delete the account with all its data (the password is checked on the server).
+- Error pages, a page for wrong addresses, the home page, the privacy page and the README. Every page was checked at 360px wide.
 
 ## Next
 
-- Settings and polish
 - Go live
 - Extras

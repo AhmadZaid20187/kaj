@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Kaj
 
-## Getting Started
+Kaj is a personal task and plan tracker. You save your tasks, set goals with a start and end date,
+and see how far you are.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Tasks:** add, edit and delete tasks with a note, status, priority, project, plan and due date.
+  Search them and filter by status, priority, project and due date. The filters are kept in the URL.
+- **Projects:** new accounts start with 4, and you can add your own with an icon and color.
+- **Plans:** a goal reached by finishing tasks, or by adding up a number such as km or pages. Each plan
+  shows if you are on track or behind, with a chart of the planned and the real progress.
+- **Overview:** what is due today and what is late, a chart of the tasks finished in the last 14 days,
+  and your active plans.
+- **Account:** sign up and log in with email and password, change your name and password, or delete your
+  account with all its data.
+- Works on phones, tablets and computers, and has loading, empty and error states.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech stack
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+- [Next.js](https://nextjs.org) 16 (App Router, Server Actions) and React 19, in JavaScript
+- [MongoDB](https://www.mongodb.com) with the official Node.js driver
+- [Better Auth](https://www.better-auth.com) for accounts and logins
+- [HeroUI](https://heroui.com) 3 and [Tailwind CSS](https://tailwindcss.com) 4
+- [Recharts](https://recharts.org) for charts, [Zod](https://zod.dev) for checking input, and
+  [Lucide](https://lucide.dev) for icons
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Run it locally
 
-## Learn More
+You need Node.js 20.19 or newer and a MongoDB database that supports transactions. MongoDB Atlas does,
+and so does a local replica set.
 
-To learn more about Next.js, take a look at the following resources:
+1. Get the code, open its folder in a terminal, and install the packages:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```bash
+   npm install
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+2. Copy `.env.example` to `.env.local` and fill in the values.
 
-## Deploy on Vercel
+3. Start the app, and open the address it prints:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```bash
+   npm run dev
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`npm run lint` checks the code, and `npm run build` makes the production build.
+
+## Environment variables
+
+These are secret. Keep the values in `.env.local`, which Git ignores, and never commit them.
+
+| Name | What it is |
+| --- | --- |
+| `MONGODB_URI` | MongoDB connection string |
+| `MONGODB_DB` | Database name |
+| `BETTER_AUTH_SECRET` | At least 32 random characters |
+| `BETTER_AUTH_URL` | Address of the app |
+
+## Problems I solved
+
+- **Dates that don't move.** A date saved with a time can become another day in another timezone. Dates
+  are saved as plain text like `2026-12-26`, and "today" is always the day in Asia/Dhaka, wherever the
+  server is. See `src/lib/dates.js`.
+- **Numbers that are never out of date.** The progress of a plan and the numbers on the overview aren't
+  saved. They are worked out from the tasks and entries each time. See `src/queries/`.
+- **Keeping each user's data private.** Every query and action finds the logged-in user on the server
+  and filters by that user. A user id sent by the browser is never used.
+- **Deleting an account safely.** The password is checked on the server. Then the user's tasks, progress
+  entries, plans and projects are deleted in one database transaction: all or nothing. See
+  `src/lib/delete-user-data.js`.
+- **Limiting password guesses.** The number of tries is kept in MongoDB, so it is shared by all servers.

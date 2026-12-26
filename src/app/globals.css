@@ -9,7 +9,6 @@
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
 /* HeroUI's light colours are slightly too pale to read easily. These are the
@@ -45,6 +44,11 @@
     content: "";
     position: absolute;
     inset: -0.5rem;
+  }
+
+  /* This one is smaller (20px) */
+  .search-field__clear-button::before {
+    inset: -0.625rem;
   }
 }
 
