@@ -3,12 +3,14 @@
 import { useEffect, useRef } from "react";
 import { Button, Checkbox } from "@heroui/react";
 import { Pencil, Trash2 } from "lucide-react";
+import { useLanguage } from "@/components/language/LanguageProvider";
 import { formatTime } from "@/lib/daily";
 
 // One plain row: the time, the rail, the tick box, then the title and note.
 // hasTimeColumn keeps a task without a time in line with the ones that have one.
 // Without onEdit and onDelete, as on the Overview page, it has only the tick box.
 export default function DailyItem({ task, hasTimeColumn, onTick, onEdit, onDelete }) {
+  const { language, t } = useLanguage();
   const { id, title, note, time, isDone, isSaving } = task;
   const boxRef = useRef(null);
 
@@ -27,7 +29,7 @@ export default function DailyItem({ task, hasTimeColumn, onTick, onEdit, onDelet
       {hasTimeColumn && (
         <>
           <p className="w-20 shrink-0 pe-3 pt-3 text-end text-sm text-muted tabular-nums">
-            {time && formatTime(time)}
+            {time && formatTime(time, language)}
           </p>
           {/* The rail. Rows have no space between them, so it is one long line. */}
           <span aria-hidden="true" className={`w-px shrink-0 ${time ? "bg-(--segment)" : ""}`} />
@@ -37,7 +39,7 @@ export default function DailyItem({ task, hasTimeColumn, onTick, onEdit, onDelet
       <Checkbox
         inputRef={boxRef}
         variant="secondary"
-        aria-label={`${title}, done`}
+        aria-label={t("{title}, done", { title })}
         className="shrink-0 pt-0.5"
         isSelected={isDone}
         isDisabled={isSaving}
@@ -68,7 +70,7 @@ export default function DailyItem({ task, hasTimeColumn, onTick, onEdit, onDelet
             isIconOnly
             size="sm"
             variant="ghost"
-            aria-label={`Edit ${title}`}
+            aria-label={t("Edit {title}", { title })}
             onPress={() => onEdit(task)}
           >
             <Pencil aria-hidden="true" className="size-4" />
@@ -77,7 +79,7 @@ export default function DailyItem({ task, hasTimeColumn, onTick, onEdit, onDelet
             isIconOnly
             size="sm"
             variant="ghost"
-            aria-label={`Delete ${title}`}
+            aria-label={t("Delete {title}", { title })}
             onPress={() => onDelete(task)}
           >
             <Trash2 aria-hidden="true" className="size-4" />

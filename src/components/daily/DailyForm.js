@@ -5,10 +5,12 @@ import {
   Button, FieldError, Form, Input, Label, Modal, Spinner, TextArea, TextField, toast,
 } from "@heroui/react";
 import { createDailyTask, updateDailyTask } from "@/actions/daily";
+import { useLanguage } from "@/components/language/LanguageProvider";
 import { DAILY_NOTE_MAX, DAILY_TITLE_MAX, isValidTime } from "@/lib/daily";
 
 // The inside of the add/edit modal. With a task it edits, without it adds.
 export default function DailyForm({ task, onClose }) {
+  const { t } = useLanguage();
   const [title, setTitle] = useState(task?.title ?? "");
   const [time, setTime] = useState(task?.time ?? "");
   const [note, setNote] = useState(task?.note ?? "");
@@ -30,10 +32,10 @@ export default function DailyForm({ task, onClose }) {
           setError(result.error);
           return;
         }
-        toast.success(task ? "Daily task saved." : "Daily task added.");
+        toast.success(task ? t("Daily task saved.") : t("Daily task added."));
         onClose();
       } catch {
-        setError("Couldn't reach Kaj. Check your internet and try again.");
+        setError(t("Couldn't reach Kaj. Check your internet and try again."));
       }
     });
   }
@@ -41,7 +43,7 @@ export default function DailyForm({ task, onClose }) {
   return (
     <Form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
       <Modal.Header>
-        <Modal.Heading>{task ? "Edit daily task" : "New daily task"}</Modal.Heading>
+        <Modal.Heading>{task ? t("Edit daily task") : t("New daily task")}</Modal.Heading>
       </Modal.Header>
 
       <Modal.Body className="flex flex-col gap-4 p-1">
@@ -53,9 +55,9 @@ export default function DailyForm({ task, onClose }) {
           autoFocus
           autoComplete="off"
           maxLength={DAILY_TITLE_MAX}
-          validate={(value) => (value && !value.trim() ? "Enter a title." : null)}
+          validate={(value) => (value && !value.trim() ? t("Enter a title.") : null)}
         >
-          <Label>Title</Label>
+          <Label>{t("Title")}</Label>
           <Input variant="secondary" />
           <FieldError />
         </TextField>
@@ -65,15 +67,15 @@ export default function DailyForm({ task, onClose }) {
           value={time}
           onChange={setTime}
           fullWidth
-          validate={(value) => (value && !isValidTime(value) ? "Choose a valid time." : null)}
+          validate={(value) => (value && !isValidTime(value) ? t("Choose a valid time.") : null)}
         >
-          <Label>Time (optional)</Label>
+          <Label>{t("Time (optional)")}</Label>
           <Input variant="secondary" />
           <FieldError />
         </TextField>
 
         <TextField value={note} onChange={setNote} fullWidth maxLength={DAILY_NOTE_MAX}>
-          <Label>Note (optional)</Label>
+          <Label>{t("Note (optional)")}</Label>
           <TextArea variant="secondary" rows={3} />
         </TextField>
       </Modal.Body>
@@ -87,11 +89,11 @@ export default function DailyForm({ task, onClose }) {
 
       <Modal.Footer>
         <Button variant="tertiary" isDisabled={isPending} onPress={onClose}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button type="submit" isPending={isPending}>
           {isPending && <Spinner color="current" size="sm" />}
-          {task ? "Save" : "Add daily task"}
+          {task ? t("Save") : t("Add daily task")}
         </Button>
       </Modal.Footer>
     </Form>

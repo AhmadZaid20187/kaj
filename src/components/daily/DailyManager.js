@@ -10,10 +10,12 @@ import DailyProgress from "@/components/daily/DailyProgress";
 import NowMarker from "@/components/daily/NowMarker";
 import useDailyTicks from "@/components/daily/useDailyTicks";
 import useDhakaNow from "@/components/daily/useDhakaNow";
+import { useLanguage } from "@/components/language/LanguageProvider";
 import ConfirmDelete from "@/components/ui/ConfirmDelete";
 
 // date is the day the tasks are shown for ("YYYY-MM-DD")
 export default function DailyManager({ tasks, date }) {
+  const { t } = useLanguage();
   const [shownTasks, handleTick] = useDailyTicks(tasks, date);
   const doneCount = shownTasks.filter(({ isDone }) => isDone).length;
 
@@ -56,14 +58,14 @@ export default function DailyManager({ tasks, date }) {
   return (
     <>
       {tasks.length === 0 ? (
-        <p className="mt-2 text-muted">You have no daily tasks yet.</p>
+        <p className="mt-2 text-muted">{t("You have no daily tasks yet.")}</p>
       ) : (
         <>
           <div className="mt-2">
             <DailyProgress doneCount={doneCount} count={tasks.length} />
           </div>
           {/* On phones a little wider than the page, to leave more room for the titles */}
-          <ul aria-label="Daily tasks" className="-mx-2 mt-6 sm:mx-0">
+          <ul aria-label={t("Daily tasks")} className="-mx-2 mt-6 sm:mx-0">
             {rows}
           </ul>
         </>
@@ -71,13 +73,13 @@ export default function DailyManager({ tasks, date }) {
 
       <Button variant="ghost" className="mt-3 -ms-2 text-muted" onPress={() => openForm(null)}>
         <Plus aria-hidden="true" className="size-4" />
-        Add daily task
+        {t("Add daily task")}
       </Button>
 
       <Modal.Backdrop isOpen={isFormOpen} onOpenChange={setIsFormOpen}>
         <Modal.Container>
           <Modal.Dialog className="sm:max-w-md">
-            <Modal.CloseTrigger />
+            <Modal.CloseTrigger aria-label={t("Close")} />
             <DailyForm task={toEdit} onClose={() => setIsFormOpen(false)} />
           </Modal.Dialog>
         </Modal.Container>
@@ -87,13 +89,14 @@ export default function DailyManager({ tasks, date }) {
       <ConfirmDelete
         isOpen={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}
-        title="Delete this daily task?"
-        successText="Daily task deleted."
+        title={t("Delete this daily task?")}
+        successText={t("Daily task deleted.")}
         onDelete={() => deleteDailyTask(toDelete?.id)}
       >
         <p className="wrap-anywhere">
-          &quot;{toDelete?.title}&quot; and the days you did it will be deleted. You can&apos;t undo
-          this.
+          {t('"{title}" and the days you did it will be deleted. You can\'t undo this.', {
+            title: toDelete?.title ?? "",
+          })}
         </p>
       </ConfirmDelete>
     </>

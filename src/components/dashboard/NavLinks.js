@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon from "@/components/dashboard/Icon";
+import { useLanguage } from "@/components/language/LanguageProvider";
 import { NAV_LINKS, isActiveLink } from "@/components/dashboard/nav";
 
 // The links in the desktop sidebar
 export default function NavLinks() {
+  const { t } = useLanguage();
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Dashboard">
+    <nav aria-label={t("Dashboard")}>
       <ul className="flex flex-col gap-1">
         {NAV_LINKS.map(({ href, label, icon }) => {
           const isActive = isActiveLink(href, pathname);
@@ -26,7 +28,7 @@ export default function NavLinks() {
                 }`}
               >
                 <Icon path={icon} />
-                {label}
+                {t(label)}
               </Link>
             </li>
           );

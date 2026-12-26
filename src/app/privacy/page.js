@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LanguageSwitch from "@/components/language/LanguageSwitch";
 import Logo from "@/components/ui/Logo";
 
 export const metadata = {
@@ -28,9 +29,12 @@ function List({ children }) {
 export default function PrivacyPage() {
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:py-8">
-      <Link href="/" className="inline-block rounded-lg py-1.5 text-xl font-semibold tracking-tight">
-        <Logo />
-      </Link>
+      <header className="flex items-center justify-between gap-3">
+        <Link href="/" className="rounded-lg py-1.5 text-xl font-semibold tracking-tight">
+          <Logo />
+        </Link>
+        <LanguageSwitch />
+      </header>
 
       <h1 className="font-title mt-10 text-3xl">Privacy</h1>
       <p className="mt-2 text-muted">Last updated {UPDATED}</p>

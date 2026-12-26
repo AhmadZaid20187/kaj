@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar, Dropdown, Label, toast } from "@heroui/react";
+import { useLanguage } from "@/components/language/LanguageProvider";
 import { authClient } from "@/lib/auth-client";
 
 // First letters of the first two words: "Ahmad Zaid" -> "AZ"
@@ -17,6 +18,7 @@ function getInitials(name) {
 }
 
 export default function UserMenu({ name, email }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
@@ -28,7 +30,7 @@ export default function UserMenu({ name, email }) {
     try {
       const { error } = await authClient.signOut();
       if (error) throw error;
-      toast.success("You are logged out.");
+      toast.success(t("You are logged out."));
       router.replace("/login");
       router.refresh();
     } catch {
@@ -41,7 +43,7 @@ export default function UserMenu({ name, email }) {
 
   return (
     <Dropdown isOpen={isOpen} onOpenChange={setIsOpen}>
-      <Dropdown.Trigger aria-label={`Account menu, ${getInitials(name)}`} className="-m-1 rounded-full p-1">
+      <Dropdown.Trigger aria-label={t("Account menu, {initials}", { initials: getInitials(name) })} className="-m-1 rounded-full p-1">
         <Avatar size="sm">
           <Avatar.Fallback>{getInitials(name)}</Avatar.Fallback>
         </Avatar>
@@ -52,17 +54,17 @@ export default function UserMenu({ name, email }) {
           <p className="text-xs wrap-anywhere text-muted">{email}</p>
           {failed && (
             <p role="alert" className="pt-2 text-xs text-danger">
-              Couldn&apos;t log you out. Try again.
+              {t("Couldn't log you out. Try again.")}
             </p>
           )}
         </div>
         <Dropdown.Menu
-          aria-label="Account"
+          aria-label={t("Account")}
           disabledKeys={isPending ? ["logout"] : []}
           onAction={(key) => key === "logout" && handleLogOut()}
         >
-          <Dropdown.Item id="logout" textValue="Log out" variant="danger">
-            <Label>{isPending ? "Logging out..." : "Log out"}</Label>
+          <Dropdown.Item id="logout" textValue={t("Log out")} variant="danger">
+            <Label>{isPending ? t("Logging out...") : t("Log out")}</Label>
           </Dropdown.Item>
         </Dropdown.Menu>
       </Dropdown.Popover>

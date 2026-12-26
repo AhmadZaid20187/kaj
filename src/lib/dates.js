@@ -1,5 +1,6 @@
 // Date helpers, used in the browser and on the server.
 // Dates are "YYYY-MM-DD" text, so a timezone can't move them to another day.
+import { toBanglaDigits } from "@/lib/i18n";
 
 export const MIN_DATE = "1900-01-01";
 export const MAX_DATE = "2100-12-31";
@@ -12,6 +13,12 @@ export function isValidDate(text) {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
 }
 
+// Our own list: the names a browser knows can differ from the ones on the server
+const BANGLA_MONTHS = [
+  "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
+  "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর",
+];
+
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
@@ -19,8 +26,11 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC", // the text is read as UTC below, so it must be shown as UTC
 });
 
-// "2026-12-25" -> "25 Dec 2026"
-export function formatDate(text) {
+// "2026-12-25" -> "25 Dec 2026" or "২৫ ডিসেম্বর ২০২৬"
+export function formatDate(text, language) {
+  if (language === "bn") {
+    return `${formatShortDate(text, language)} ${toBanglaDigits(text.slice(0, 4))}`;
+  }
   return dateFormat.format(new Date(`${text}T00:00:00Z`));
 }
 
@@ -56,8 +66,12 @@ const shortDateFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
-// "2026-12-25" -> "25 Dec", for chart axes
-export function formatShortDate(text) {
+// Without the year: "2026-12-25" -> "25 Dec" or "২৫ ডিসেম্বর"
+export function formatShortDate(text, language) {
+  if (language === "bn") {
+    const [, month, day] = text.split("-").map(Number);
+    return `${toBanglaDigits(day)} ${BANGLA_MONTHS[month - 1]}`;
+  }
   return shortDateFormat.format(new Date(`${text}T00:00:00Z`));
 }
 

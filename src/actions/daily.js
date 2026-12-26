@@ -6,6 +6,7 @@ import { DAILY_NOTE_MAX, DAILY_TITLE_MAX, isValidTime } from "@/lib/daily";
 import { getDailyLogsCollection, getDailyTasksCollection } from "@/lib/daily-db";
 import { addDays, getDhakaToday } from "@/lib/dates";
 import { client } from "@/lib/db";
+import { getT } from "@/lib/language";
 import { refreshPages } from "@/lib/refresh-pages";
 import { requireUser } from "@/lib/session";
 import { dateSchema, idSchema, lineSchema, noteSchema } from "@/lib/validation";
@@ -13,36 +14,41 @@ import { dateSchema, idSchema, lineSchema, noteSchema } from "@/lib/validation";
 // Zod drops unknown fields, so a userId or startDate sent by the browser is never
 // used. Each action returns { ok: true } or { error: "message for the user" }.
 
-const dailyTaskId = idSchema("This daily task is not valid.");
-const TIME_MESSAGE = "Choose a valid time.";
+// The rules are functions, because their messages are in the user's language.
 
-const createSchema = z.object({
-  title: lineSchema(
-    DAILY_TITLE_MAX,
-    "Enter a title.",
-    `Use ${DAILY_TITLE_MAX} characters or fewer in the title.`,
-  ),
-  time: z.string(TIME_MESSAGE).refine(isValidTime, TIME_MESSAGE).nullable(),
-  note: noteSchema(DAILY_NOTE_MAX),
-});
+const getIdSchema = (t) => idSchema(t("This daily task is not valid."));
 
-const updateSchema = createSchema.extend({ id: dailyTaskId });
+function getCreateSchema(t) {
+  const timeMessage = t("Choose a valid time.");
+  return z.object({
+    title: lineSchema(
+      DAILY_TITLE_MAX,
+      t("Enter a title."),
+      t("Use {max} characters or fewer in the title.", { max: DAILY_TITLE_MAX }),
+    ),
+    time: z.string(timeMessage).refine(isValidTime, timeMessage).nullable(),
+    note: noteSchema(DAILY_NOTE_MAX, t),
+  });
+}
 
-const setDoneSchema = z.object({
-  id: dailyTaskId,
-  date: dateSchema("This day is not valid."),
-  isDone: z.boolean("Choose done or not done."),
-});
+const getUpdateSchema = (t) => getCreateSchema(t).extend({ id: getIdSchema(t) });
 
-const SAVE_ERROR = { error: "Couldn't save the daily task. Please try again." };
-const NOT_FOUND_ERROR = { error: "This daily task no longer exists." };
-const OLD_DAY_ERROR = { error: "This page shows an old day. Reload it, then try again." };
+const getSetDoneSchema = (t) =>
+  z.object({
+    id: getIdSchema(t),
+    date: dateSchema(t("This day is not valid.")),
+    isDone: z.boolean(t("Choose done or not done.")),
+  });
+
+const getSaveError = (t) => ({ error: t("Couldn't save the daily task. Please try again.") });
+const getNotFoundError = (t) => ({ error: t("This daily task no longer exists.") });
 
 const DUPLICATE_KEY = 11000; // MongoDB's error code for a unique index
 
 export async function createDailyTask(input) {
   const user = await requireUser();
-  const parsed = createSchema.safeParse(input);
+  const t = await getT();
+  const parsed = getCreateSchema(t).safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const { title, time, note } = parsed.data;
@@ -58,7 +64,7 @@ export async function createDailyTask(input) {
     });
   } catch (error) {
     console.error("Creating a daily task failed:", error);
-    return SAVE_ERROR;
+    return getSaveError(t);
   }
 
   refreshPages();
@@ -67,7 +73,8 @@ export async function createDailyTask(input) {
 
 export async function updateDailyTask(input) {
   const user = await requireUser();
-  const parsed = updateSchema.safeParse(input);
+  const t = await getT();
+  const parsed = getUpdateSchema(t).safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const { id, title, time, note } = parsed.data;
@@ -77,10 +84,10 @@ export async function updateDailyTask(input) {
       { _id: new ObjectId(id), userId: user.id },
       { $set: { title, note, time } },
     );
-    if (result.matchedCount === 0) return NOT_FOUND_ERROR;
+    if (result.matchedCount === 0) return getNotFoundError(t);
   } catch (error) {
     console.error("Updating a daily task failed:", error);
-    return SAVE_ERROR;
+    return getSaveError(t);
   }
 
   refreshPages();
@@ -91,19 +98,22 @@ export async function updateDailyTask(input) {
 // (not "switch it"), so sending the same thing twice is safe.
 export async function setDailyTaskDone(input) {
   const user = await requireUser();
-  const parsed = setDoneSchema.safeParse(input);
+  const t = await getT();
+  const parsed = getSetDoneSchema(t).safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   // Yesterday too, for a page that was left open past midnight
   const { id, date, isDone } = parsed.data;
   const today = getDhakaToday();
-  if (date !== today && date !== addDays(today, -1)) return OLD_DAY_ERROR;
+  if (date !== today && date !== addDays(today, -1)) {
+    return { error: t("This page shows an old day. Reload it, then try again.") };
+  }
 
   const _id = new ObjectId(id);
   try {
     const tasks = await getDailyTasksCollection();
     const task = await tasks.findOne({ _id, userId: user.id, startDate: { $lte: date } });
-    if (!task) return NOT_FOUND_ERROR;
+    if (!task) return getNotFoundError(t);
 
     const logs = await getDailyLogsCollection();
     const log = { userId: user.id, date, dailyTaskId: _id };
@@ -119,7 +129,7 @@ export async function setDailyTaskDone(input) {
     }
   } catch (error) {
     console.error("Ticking a daily task failed:", error);
-    return SAVE_ERROR;
+    return getSaveError(t);
   }
 
   refreshPages();
@@ -129,7 +139,8 @@ export async function setDailyTaskDone(input) {
 // Deletes the task and the days it was done
 export async function deleteDailyTask(id) {
   const user = await requireUser();
-  const parsed = dailyTaskId.safeParse(id);
+  const t = await getT();
+  const parsed = getIdSchema(t).safeParse(id);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const _id = new ObjectId(parsed.data);
@@ -145,7 +156,7 @@ export async function deleteDailyTask(id) {
     );
   } catch (error) {
     console.error("Deleting a daily task failed:", error);
-    return { error: "Couldn't delete the daily task. Please try again." };
+    return { error: t("Couldn't delete the daily task. Please try again.") };
   }
 
   refreshPages();

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Skeleton } from "@heroui/react";
 import { ChartColumn, Goal, ListChecks } from "lucide-react";
+import LanguageSwitch from "@/components/language/LanguageSwitch";
 import Logo from "@/components/ui/Logo";
 import { getSession } from "@/lib/session";
 
@@ -36,7 +37,8 @@ async function HeaderLinks() {
       <Link href="/login" className="button button--ghost">
         Log in
       </Link>
-      <Link href="/register" className="button button--primary">
+      {/* On phones there is no room for it here. The same button is just below. */}
+      <Link href="/register" className="button button--primary hidden sm:inline-flex">
         Sign up
       </Link>
     </>
@@ -71,11 +73,14 @@ export default function HomePage() {
         <p className="text-xl font-semibold tracking-tight">
           <Logo />
         </p>
-        <nav aria-label="Account" className="flex gap-1 sm:gap-2">
-          <Suspense fallback={<Skeleton className="h-10 w-36 rounded-3xl" />}>
-            <HeaderLinks />
-          </Suspense>
-        </nav>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <nav aria-label="Account" className="flex gap-1 sm:gap-2">
+            <Suspense fallback={<Skeleton className="h-10 w-20 rounded-3xl sm:w-36" />}>
+              <HeaderLinks />
+            </Suspense>
+          </nav>
+          <LanguageSwitch />
+        </div>
       </header>
 
       <section className="py-14 text-center sm:py-20">

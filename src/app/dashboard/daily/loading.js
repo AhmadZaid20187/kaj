@@ -1,9 +1,14 @@
+"use client";
+
 import { Skeleton } from "@heroui/react";
+import { useLanguage } from "@/components/language/LanguageProvider";
 
 export default function DailyLoading() {
+  const { t } = useLanguage();
+
   return (
     <div role="status" className="mx-auto max-w-2xl">
-      <span className="sr-only">Loading daily tasks</span>
+      <span className="sr-only">{t("Loading daily tasks")}</span>
       <Skeleton className="h-9 w-44 rounded-lg" />
       <Skeleton className="mt-3 h-5 w-24 rounded-lg" />
       <Skeleton className="mt-2 h-0.5" />

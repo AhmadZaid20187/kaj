@@ -2,8 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { AlertDialog, Button, Spinner, toast } from "@heroui/react";
+import { useLanguage } from "@/components/language/LanguageProvider";
 
 function DialogContent({ title, children, successText, onDelete, onClose }) {
+  const { t } = useLanguage();
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
 
@@ -19,7 +21,7 @@ function DialogContent({ title, children, successText, onDelete, onClose }) {
         toast.success(successText);
         onClose();
       } catch {
-        setError("Couldn't reach Kaj. Check your internet and try again.");
+        setError(t("Couldn't reach Kaj. Check your internet and try again."));
       }
     });
   }
@@ -40,11 +42,11 @@ function DialogContent({ title, children, successText, onDelete, onClose }) {
       </AlertDialog.Body>
       <AlertDialog.Footer>
         <Button variant="tertiary" isDisabled={isPending} onPress={onClose}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button variant="danger" isPending={isPending} onPress={handleDelete}>
           {isPending && <Spinner color="current" size="sm" />}
-          Delete
+          {t("Delete")}
         </Button>
       </AlertDialog.Footer>
     </>
