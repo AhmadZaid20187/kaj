@@ -3,6 +3,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { client, db } from "@/lib/db";
+import { addDefaultProjects } from "@/lib/projects-db";
 import { PASSWORD_MAX, PASSWORD_MIN, USER_NAME_MAX } from "@/lib/user";
 
 function checkName(name) {
@@ -39,6 +40,22 @@ export const auth = betterAuth({
       // Other details can be changed without sending a name
       if (context.path === "/update-user" && name !== undefined) checkName(name);
     }),
+  },
+
+  databaseHooks: {
+    user: {
+      create: {
+        // Runs after the new user is saved. Errors are caught, so sign up still
+        // works; scripts/add-default-projects.mjs can add the defaults later.
+        after: async (user) => {
+          try {
+            await addDefaultProjects(user.id);
+          } catch (error) {
+            console.error("Adding default projects failed:", error);
+          }
+        },
+      },
+    },
   },
 
   // Must stay last: lets server actions set cookies
