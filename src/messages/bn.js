@@ -27,12 +27,14 @@ const bn = {
   "Couldn't log you out. Try again.": "লগ আউট করা যায়নি। আবার চেষ্টা করুন।",
 
   // Daily page
+  "What you do every day.": "যা প্রতিদিন করেন।",
   "Loading daily tasks": "প্রতিদিনের কাজ আসছে",
   "You have no daily tasks yet.": "এখনো প্রতিদিনের কোনো কাজ নেই।",
+  "No daily tasks yet": "এখনো প্রতিদিনের কোনো কাজ নেই",
+  "Add something you want to do every day.": "প্রতিদিন যা করতে চান, তা যোগ করুন।",
   "Daily tasks": "প্রতিদিনের কাজ",
   "Daily tasks done": "প্রতিদিনের যত কাজ হয়েছে",
   "{done} of {count} done": "{count}টির মধ্যে {done}টি হয়েছে",
-  "Now:": "এখন:",
   "{title}, done": "{title}, হয়েছে",
   "Edit {title}": "{title} বদলান",
   "Delete {title}": "{title} মুছুন",

@@ -52,14 +52,9 @@ export default function DailySummary({ yesterday, count, doneCount, missedDays }
           <h3 id="missed-yesterday" className="mt-5 font-medium">
             {t("Not done yesterday")}
           </h3>
-          <ul ref={listRef} aria-labelledby="missed-yesterday" className="mt-2 rounded-2xl bg-surface p-2">
+          <ul ref={listRef} aria-labelledby="missed-yesterday" className="mt-2 flex flex-col gap-3">
             {shownTasks.map((task) => (
-              <DailyItem
-                key={task.id}
-                task={task}
-                hasTimeColumn={shownTasks.some(({ time }) => time)}
-                onTick={handleTick}
-              />
+              <DailyItem key={task.id} task={task} onTick={handleTick} />
             ))}
           </ul>
         </>

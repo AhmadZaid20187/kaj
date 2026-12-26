@@ -48,18 +48,6 @@ export function getDhakaToday(now = new Date()) {
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
-const dhakaTime = new Intl.DateTimeFormat("en-GB", {
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-  timeZone: "Asia/Dhaka",
-});
-
-// The time it is now in Bangladesh ("15:20")
-export function getDhakaTime(now = new Date()) {
-  return dhakaTime.format(now);
-}
-
 const shortDateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
