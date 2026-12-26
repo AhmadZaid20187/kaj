@@ -1,7 +1,8 @@
 // Plan choices, limits and date rules. No database code here, so both the browser
 // and the server can use it.
-import { addDays, addMonths, formatDate } from "@/lib/dates";
-import { formatNumber, markText } from "@/lib/i18n";
+// Relative imports with .js, because scripts/seed-demo.mjs runs this file with plain Node
+import { addDays, addMonths, formatDate } from "./dates.js";
+import { formatNumber, markText } from "./i18n.js";
 
 export const PLAN_TITLE_MAX = 80;
 export const PLAN_NOTE_MAX = 500;

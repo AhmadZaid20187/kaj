@@ -1,6 +1,7 @@
 // Date helpers, used in the browser and on the server.
 // Dates are "YYYY-MM-DD" text, so a timezone can't move them to another day.
-import { toBanglaDigits } from "@/lib/i18n";
+// Relative imports with .js, because scripts/seed-demo.mjs runs this file with plain Node
+import { toBanglaDigits } from "./i18n.js";
 
 export const MIN_DATE = "1900-01-01";
 export const MAX_DATE = "2100-12-31";

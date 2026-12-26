@@ -1,4 +1,5 @@
-import { getDb } from "@/lib/db";
+// Relative imports with .js, because scripts/seed-demo.mjs runs this file with plain Node
+import { getDb } from "./db.js";
 
 let plansIndex;
 let entriesIndex;
