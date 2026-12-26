@@ -9,7 +9,7 @@ import { getTasksCollection } from "@/lib/tasks-db";
 const PRIORITY_ORDER = Object.keys(TASK_PRIORITIES); // high first
 
 // Earliest due date first and no due date last, then high priority first
-function compareOpenTasks(a, b) {
+export function compareOpenTasks(a, b) {
   if (a.dueDate !== b.dueDate) {
     if (!a.dueDate) return 1;
     if (!b.dueDate) return -1;
@@ -19,7 +19,7 @@ function compareOpenTasks(a, b) {
 }
 
 // Plain values only, so they can be passed to client components
-function toPlainTask(task) {
+export function toPlainTask(task) {
   const { _id, title, note, status, priority, projectId, planId, dueDate, completedDate } = task;
   return {
     id: _id.toString(),

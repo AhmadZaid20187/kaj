@@ -23,6 +23,7 @@ function DueDate({ dueDate, isDone, today }) {
   );
 }
 
+// Without onEdit and onDelete, as on the Overview page, it has only the tick box
 export default function TaskItem({ task, today, onEdit, onDelete }) {
   const [isPending, startTransition] = useTransition();
   const { title, note, status, priority, project, plan, dueDate, completedDate } = task;
@@ -104,28 +105,30 @@ export default function TaskItem({ task, today, onEdit, onDelete }) {
         </div>
       </div>
 
-      <div className="flex">
-        <Button
-          isIconOnly
-          size="sm"
-          variant="ghost"
-          aria-label={`Edit ${title}`}
-          isDisabled={isPending}
-          onPress={() => onEdit(task)}
-        >
-          <Pencil aria-hidden="true" className="size-4" />
-        </Button>
-        <Button
-          isIconOnly
-          size="sm"
-          variant="ghost"
-          aria-label={`Delete ${title}`}
-          isDisabled={isPending}
-          onPress={() => onDelete(task)}
-        >
-          <Trash2 aria-hidden="true" className="size-4" />
-        </Button>
-      </div>
+      {onEdit && (
+        <div className="flex">
+          <Button
+            isIconOnly
+            size="sm"
+            variant="ghost"
+            aria-label={`Edit ${title}`}
+            isDisabled={isPending}
+            onPress={() => onEdit(task)}
+          >
+            <Pencil aria-hidden="true" className="size-4" />
+          </Button>
+          <Button
+            isIconOnly
+            size="sm"
+            variant="ghost"
+            aria-label={`Delete ${title}`}
+            isDisabled={isPending}
+            onPress={() => onDelete(task)}
+          >
+            <Trash2 aria-hidden="true" className="size-4" />
+          </Button>
+        </div>
+      )}
     </li>
   );
 }

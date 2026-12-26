@@ -1,15 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { Button, Modal } from "@heroui/react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { deletePlan } from "@/actions/plans";
+import PlanCard from "@/components/plans/PlanCard";
 import PlanForm from "@/components/plans/PlanForm";
-import PlanProgress from "@/components/plans/PlanProgress";
 import ConfirmDelete from "@/components/ui/ConfirmDelete";
 import EmptyState from "@/components/ui/EmptyState";
-import { formatDate } from "@/lib/dates";
 
 export default function PlansManager({ plans, today }) {
   // As in ProjectsManager: the content stays while a modal closes
@@ -40,44 +38,26 @@ export default function PlansManager({ plans, today }) {
       ) : (
         <ul className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
           {plans.map((plan) => (
-            <li key={plan.id} className="flex flex-col justify-between gap-4 rounded-2xl bg-surface p-4">
-              <div className="flex items-start gap-3">
-                <div className="min-w-0 flex-1">
-                  <h2 className="font-medium wrap-anywhere">
-                    <Link
-                      href={`/dashboard/plans/${plan.id}`}
-                      className="-my-2 inline-block rounded-lg py-2 underline-offset-4 hover:underline"
-                    >
-                      {plan.title}
-                    </Link>
-                  </h2>
-                  <p className="text-sm text-muted">
-                    {formatDate(plan.startDate)} to {formatDate(plan.endDate)}
-                  </p>
-                </div>
-                <div className="flex">
-                  <Button
-                    isIconOnly
-                    size="sm"
-                    variant="ghost"
-                    aria-label={`Edit ${plan.title}`}
-                    onPress={() => openForm(plan)}
-                  >
-                    <Pencil aria-hidden="true" className="size-4" />
-                  </Button>
-                  <Button
-                    isIconOnly
-                    size="sm"
-                    variant="ghost"
-                    aria-label={`Delete ${plan.title}`}
-                    onPress={() => openDelete(plan)}
-                  >
-                    <Trash2 aria-hidden="true" className="size-4" />
-                  </Button>
-                </div>
-              </div>
-              <PlanProgress plan={plan} />
-            </li>
+            <PlanCard key={plan.id} plan={plan}>
+              <Button
+                isIconOnly
+                size="sm"
+                variant="ghost"
+                aria-label={`Edit ${plan.title}`}
+                onPress={() => openForm(plan)}
+              >
+                <Pencil aria-hidden="true" className="size-4" />
+              </Button>
+              <Button
+                isIconOnly
+                size="sm"
+                variant="ghost"
+                aria-label={`Delete ${plan.title}`}
+                onPress={() => openDelete(plan)}
+              >
+                <Trash2 aria-hidden="true" className="size-4" />
+              </Button>
+            </PlanCard>
           ))}
         </ul>
       )}
