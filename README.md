@@ -3,6 +3,9 @@
 Kaj is a personal task and plan tracker. You save your tasks, set goals with a start and end date,
 and see how far you are.
 
+You can try it without an account: press **Try demo** on the home page. The demo is read-only and uses
+sample data.
+
 ## Features
 
 - **Tasks:** add, edit and delete tasks with a note, status, priority, project, plan and due date.
@@ -20,6 +23,7 @@ and see how far you are.
   progress.
 - **Account:** sign up and log in with email and password or with Google, connect Google later, change
   your name and password, or delete your account with all its data.
+- **Demo:** one shared, read-only account whose sample data is new every day.
 - **Bangla and English:** a BN / EN switch on every page, with Bangla digits and dates. The choice is
   remembered in a cookie. What users write is never translated.
 - Works on phones, tablets and computers, and has loading, empty and error states.
@@ -52,7 +56,14 @@ and so does a local replica set.
    "Web application". Add the redirect URI `http://localhost:3000/api/auth/callback/google`, and the
    same path on your live address.
 
-4. Start the app, and open the address it prints:
+4. Optional: create the demo account and its sample data. Set `DEMO_EMAIL` and `DEMO_PASSWORD` first. It
+   is safe to run more than once.
+
+   ```bash
+   node --env-file=.env.local scripts/seed-demo.mjs
+   ```
+
+5. Start the app, and open the address it prints:
 
    ```bash
    npm run dev
@@ -74,10 +85,13 @@ These are secret. Keep the values in `.env.local`, which Git ignores, and never 
 | `MONGODB_DB` | Database name |
 | `BETTER_AUTH_SECRET` | At least 32 random characters |
 | `BETTER_AUTH_URL` | Address of the app |
+| `DEMO_EMAIL` | Email of the demo account (optional) |
+| `DEMO_PASSWORD` | Password of the demo account (optional) |
 | `GOOGLE_CLIENT_ID` | Client ID for Google login (optional) |
 | `GOOGLE_CLIENT_SECRET` | Client secret for Google login (optional) |
 
-The app works without the optional ones. It then hides **Continue with Google**.
+The app works without the optional ones. It then hides **Try demo** or **Continue with
+Google**.
 
 ## Problems I solved
 
@@ -97,9 +111,16 @@ The app works without the optional ones. It then hides **Continue with Google**.
   their email and must have logged in within the last 10 minutes. Then the user's tasks, daily tasks
   and their ticks, progress entries, plans and projects are deleted in one database transaction: all
   or nothing. See `src/lib/delete-user-data.js`.
+- **A demo nobody can break.** Every action refuses the demo user on the server. A demo visitor's browser
+  can only ask Better Auth to log in (also with Google), sign up or log out. So one visitor can't change
+  the password, log others out or see their IP addresses. See `src/lib/auth.js`.
+- **Demo data that is always from today.** The first visit on a new day replaces the sample data, with all
+  dates counted from today. Everything has a fixed id and is saved in one database transaction, so two
+  visitors at once can't create duplicates. See `src/lib/demo-data.js`.
 - **Google login without account theft.** Someone could sign up with another person's email and wait for
   them to use Google. So Google opens an existing account only when its email is verified. Otherwise the
   owner logs in with the password and connects Google in Settings.
 - **A login page that gives nothing away.** The password box appears as soon as an email is complete. The
   page never asks the server if the email has an account.
 - **Limiting password guesses.** The number of tries is kept in MongoDB, so it is shared by all servers.
+  Opening the demo counts too.

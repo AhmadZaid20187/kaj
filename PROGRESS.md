@@ -25,9 +25,18 @@ Kaj is a personal task and plan tracker. Users will add tasks and group them in 
 - Bangla, stage 2: everything else is in Bangla too, with the errors from the server and from login. Fields show our own error messages, not the browser's. Bangla digits can be typed in plans. New users get the four default projects in the language they sign up with. `node scripts/check-bangla.mjs` finds missing and unused texts.
 - Plans with a checklist: the tasks of a plan are written in the new plan form (up to 50, saved with the plan in one transaction), and its page shows them as one list to tick, edit and add to. The Overview shows every plan under "Today and late". Each plan has a bar for what is done and a thin gray one for the time that has passed, with the days left.
 - Daily and lifetime plans: besides one month to one year, a plan can be for one day ("Daily") or have no end date ("Lifetime", saved with endDate null). Both say "In progress" and never "Behind", because there is no planned pace to compare with.
+- Demo: "Try demo" on the home and login pages opens one shared, read-only account with sample data that is new every day (`src/lib/demo-data.js`, `scripts/seed-demo.mjs`). Demo visitors see a bar with "Sign up", and can log in or sign up without logging out.
+
+## Rules to keep
+
+- A new action needs the same demo check as the others, right after requireUser() and getT(): `if (isDemoUser(user)) return getDemoError(t);`
+- A demo visitor's browser may only use the Better Auth paths in DEMO_PATHS (`src/lib/auth.js`). Never send the demo email or password to the browser.
+- A new collection with a userId needs a place in `delete-user-data.js`, and in `demo-data.js` if the demo should show it.
+- Files that `scripts/seed-demo.mjs` uses need relative imports with .js.
 
 ## Next
 
+- Demo on the live site: set DEMO_EMAIL and DEMO_PASSWORD on Vercel, with the same values as in .env.local
 - Go live: set BETTER_AUTH_URL, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on Vercel, and add the live redirect URI in the Google Cloud console
 - Daily tasks, later parts: pausing
 - Extras
