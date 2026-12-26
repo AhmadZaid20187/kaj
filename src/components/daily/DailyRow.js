@@ -2,8 +2,8 @@
 
 import { Button } from "@heroui/react";
 import { Pencil, Trash2 } from "lucide-react";
-import DailyCheckbox from "@/components/daily/DailyCheckbox";
 import { useLanguage } from "@/components/language/LanguageProvider";
+import TickBox from "@/components/ui/TickBox";
 import { formatTime } from "@/lib/daily";
 
 // A daily task as a plain row, on the Daily page: the time, the rail, the tick box,
@@ -12,7 +12,7 @@ import { formatTime } from "@/lib/daily";
 // and onDelete there are no buttons.
 export default function DailyRow({ task, hasTimeColumn, onTick, onEdit, onDelete }) {
   const { language, t } = useLanguage();
-  const { title, note, time, isDone } = task;
+  const { id, title, note, time, isDone, isSaving } = task;
 
   return (
     <li className="daily-row flex min-h-11 rounded-lg hover:bg-foreground/5">
@@ -27,7 +27,12 @@ export default function DailyRow({ task, hasTimeColumn, onTick, onEdit, onDelete
       )}
 
       <div className="pt-0.5">
-        <DailyCheckbox task={task} onTick={onTick} />
+        <TickBox
+          label={t("{title}, done", { title })}
+          isDone={isDone}
+          isSaving={isSaving}
+          onChange={onTick && ((willBeDone) => onTick(id, willBeDone))}
+        />
       </div>
 
       <div className={`min-w-0 flex-1 py-2.5 ${isDone ? "text-muted" : ""}`}>

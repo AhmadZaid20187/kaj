@@ -8,9 +8,9 @@ import { getPlansCollection } from "@/lib/plans-db";
 import { getProjectsCollection } from "@/lib/projects-db";
 import { refreshPages } from "@/lib/refresh-pages";
 import { requireUser } from "@/lib/session";
-import { TASK_NOTE_MAX, TASK_PRIORITIES, TASK_STATUSES, TASK_TITLE_MAX } from "@/lib/tasks";
+import { TASK_NOTE_MAX, TASK_PRIORITIES, TASK_STATUSES } from "@/lib/tasks";
 import { getTasksCollection } from "@/lib/tasks-db";
-import { dateSchema, idSchema, lineSchema, noteSchema } from "@/lib/validation";
+import { dateSchema, idSchema, noteSchema, taskTitleSchema } from "@/lib/validation";
 
 // Zod drops unknown fields, so a userId or completedDate sent by the browser is
 // never used. Each action returns { ok: true } or { error: "message for the user" }.
@@ -22,11 +22,7 @@ const getStatusSchema = (t) => z.enum(Object.keys(TASK_STATUSES), t("Choose a st
 
 const getCreateSchema = (t) =>
   z.object({
-    title: lineSchema(
-      TASK_TITLE_MAX,
-      t("Enter a title."),
-      t("Use {max} characters or fewer in the title.", { max: TASK_TITLE_MAX }),
-    ),
+    title: taskTitleSchema(t),
     note: noteSchema(TASK_NOTE_MAX, t),
     status: getStatusSchema(t),
     priority: z.enum(Object.keys(TASK_PRIORITIES), t("Choose a priority.")),

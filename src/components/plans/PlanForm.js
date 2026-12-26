@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import {
   Button, Form, Input, Label, Modal, Spinner, TextArea, TextField, toast,
 } from "@heroui/react";
 import { createPlan, updatePlan } from "@/actions/plans";
 import { useLanguage } from "@/components/language/LanguageProvider";
+import PlanTaskRows, { newTaskRow } from "@/components/plans/PlanTaskRows";
 import FieldMessage from "@/components/ui/FieldMessage";
 import SelectField from "@/components/ui/SelectField";
 import { MAX_DATE, MIN_DATE, isValidDate } from "@/lib/dates";
@@ -31,31 +32,42 @@ export default function PlanForm({ plan, today, onClose }) {
   const [kind, setKind] = useState(plan?.kind ?? "tasks");
   const [target, setTarget] = useState(plan?.kind === "number" ? showDigits(plan.target) : "");
   const [unit, setUnit] = useState(plan?.unit ?? "");
+  const [taskRows, setTaskRows] = useState(() => [newTaskRow()]);
   const [startDate, setStartDate] = useState(plan?.startDate ?? today);
   const [endDate, setEndDate] = useState(plan?.endDate ?? getPlanEnd(today, 1));
   const [note, setNote] = useState(plan?.note ?? "");
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
+  // Also true while the form closes, so a second quick click can't save another plan
+  const isSent = useRef(false);
 
   const checkDate = (value) =>
     value && !isValidDate(value) ? t("Choose a valid date.") : null;
 
   function handleSubmit(event) {
     event.preventDefault();
-    if (isPending) return;
+    if (isSent.current) return;
+    isSent.current = true;
     setError("");
 
     startTransition(async () => {
       try {
         const input = { title, kind, target, unit, startDate, endDate, note };
-        const result = plan ? await updatePlan({ id: plan.id, ...input }) : await createPlan(input);
+        const tasks = taskRows
+          .filter((row) => row.title.trim())
+          .map((row) => ({ title: row.title, isDone: row.isDone }));
+        const result = plan
+          ? await updatePlan({ id: plan.id, ...input })
+          : await createPlan({ ...input, tasks });
         if (result?.error) {
+          isSent.current = false;
           setError(result.error);
           return;
         }
         toast.success(plan ? t("Plan saved.") : t("Plan added."));
         onClose();
       } catch {
+        isSent.current = false;
         setError(t("Couldn't reach Kaj. Check your internet and try again."));
       }
     });
@@ -93,12 +105,14 @@ export default function PlanForm({ plan, today, onClose }) {
             />
             <p className="mt-1 text-xs text-muted">
               {kind === "tasks"
-                ? t("Link tasks to this plan. Each one you finish counts.")
+                ? t("Write the tasks below. Each one you finish counts.")
                 : t("Add amounts, such as 3 books, until you reach your number.")}{" "}
               {t("You can't change this later.")}
             </p>
           </div>
         )}
+
+        {!plan && kind === "tasks" && <PlanTaskRows rows={taskRows} onChange={setTaskRows} />}
 
         {kind === "number" && (
           <div className="grid grid-cols-2 gap-4">

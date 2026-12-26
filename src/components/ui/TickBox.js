@@ -2,13 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { Checkbox } from "@heroui/react";
-import { useLanguage } from "@/components/language/LanguageProvider";
 
-// The tick box of a daily task, on the Daily and the Overview page.
-// Without onTick it can be read, but not changed.
-export default function DailyCheckbox({ task, onTick }) {
-  const { t } = useLanguage();
-  const { id, title, isDone, isSaving } = task;
+// The tick box of a task. label is for screen readers. Without onChange it can be read,
+// but not changed.
+export default function TickBox({ label, isDone, isSaving = false, onChange }) {
   const boxRef = useRef(null);
 
   // The browser drops the keyboard focus from a disabled tick box. Give it back after
@@ -18,19 +15,19 @@ export default function DailyCheckbox({ task, onTick }) {
     if (wasSaving.current && !isSaving && document.activeElement === document.body) {
       boxRef.current?.focus();
     }
-    wasSaving.current = Boolean(isSaving);
+    wasSaving.current = isSaving;
   }, [isSaving]);
 
   return (
     <Checkbox
       inputRef={boxRef}
       variant="secondary"
-      aria-label={t("{title}, done", { title })}
+      aria-label={label}
       className="shrink-0"
       isSelected={isDone}
       isDisabled={isSaving}
-      isReadOnly={!onTick}
-      onChange={(willBeDone) => onTick?.(id, willBeDone)}
+      isReadOnly={!onChange}
+      onChange={onChange}
     >
       {/* The padding makes the box easy to tap */}
       <Checkbox.Content className="p-2.5">

@@ -235,8 +235,13 @@ const bn = {
   "Read 12 books": "১২টি বই পড়া",
   "Count progress by": "কী দিয়ে গুনবেন",
   "A number": "একটি সংখ্যা",
-  "Link tasks to this plan. Each one you finish counts.":
-    "এই পরিকল্পনায় কাজ যুক্ত করুন। প্রতিটি শেষ করা কাজ গোনা হবে।",
+  "Write the tasks below. Each one you finish counts.":
+    "নিচে কাজগুলো লিখুন। প্রতিটি শেষ করা কাজ গোনা হবে।",
+  "Task {number}": "কাজ {number}",
+  "Task {number}, done": "কাজ {number}, হয়েছে",
+  "Remove task {number}": "কাজ {number} বাদ দিন",
+  "That is the most: {max} tasks. You can add more on the plan's page.":
+    "এখানে সর্বোচ্চ {max}টি কাজ লেখা যায়। পরিকল্পনার পাতায় আরও যোগ করতে পারবেন।",
   "Add amounts, such as 3 books, until you reach your number.":
     "যতটা করবেন ততটা যোগ করুন, যেমন ৩ বই, যতক্ষণ না আপনার সংখ্যায় পৌঁছান।",
   "You can't change this later.": "এটি পরে বদলানো যাবে না।",
@@ -305,6 +310,8 @@ const bn = {
     "আপনার যোগ করা ১টি পরিমাণ এই তারিখের বাইরে। অন্য তারিখ দিন, অথবা আগে সেটি মুছুন।",
   "{count} amounts you added are outside these dates. Choose other dates, or delete them first.":
     "আপনার যোগ করা {count}টি পরিমাণ এই তারিখের বাইরে। অন্য তারিখ দিন, অথবা আগে সেগুলো মুছুন।",
+  "The tasks are not valid.": "কাজগুলো ঠিক নেই।",
+  "Add {max} tasks or fewer.": "{max}টি বা তার কম কাজ যোগ করুন।",
   "This plan no longer exists.": "এই পরিকল্পনাটি আর নেই।",
   "Couldn't save the plan. Please try again.": "পরিকল্পনা সেভ করা যায়নি। আবার চেষ্টা করুন।",
   "Couldn't delete the plan. Please try again.": "পরিকল্পনা মোছা যায়নি। আবার চেষ্টা করুন।",

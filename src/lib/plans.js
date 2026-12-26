@@ -6,6 +6,7 @@ import { formatNumber, markText } from "@/lib/i18n";
 export const PLAN_TITLE_MAX = 80;
 export const PLAN_NOTE_MAX = 500;
 export const PLAN_UNIT_MAX = 20;
+export const PLAN_TASKS_MAX = 50; // in the form of a new plan
 export const PLAN_NUMBER_DIGITS = 9; // for the target and the amounts
 
 // Saved as the key ("tasks"). It can't be changed after a plan is made.

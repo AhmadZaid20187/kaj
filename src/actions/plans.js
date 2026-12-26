@@ -7,13 +7,14 @@ import { client } from "@/lib/db";
 import { toEnglishDigits } from "@/lib/i18n";
 import { getLanguage, getT } from "@/lib/language";
 import {
-  PLAN_KINDS, PLAN_NOTE_MAX, PLAN_NUMBER_DIGITS, PLAN_TITLE_MAX, PLAN_UNIT_MAX, getPlanDatesError,
+  PLAN_KINDS, PLAN_NOTE_MAX, PLAN_NUMBER_DIGITS, PLAN_TASKS_MAX, PLAN_TITLE_MAX, PLAN_UNIT_MAX,
+  getPlanDatesError,
 } from "@/lib/plans";
 import { getPlanEntriesCollection, getPlansCollection } from "@/lib/plans-db";
 import { refreshPages } from "@/lib/refresh-pages";
 import { requireUser } from "@/lib/session";
 import { getTasksCollection } from "@/lib/tasks-db";
-import { dateSchema, idSchema, lineSchema, noteSchema } from "@/lib/validation";
+import { dateSchema, idSchema, lineSchema, noteSchema, taskTitleSchema } from "@/lib/validation";
 
 // Zod drops unknown fields, so a userId sent by the browser is never used.
 // Each action returns { ok: true } or { error: "message for the user" }.
@@ -55,6 +56,19 @@ const getNumberPlanSchema = (t) =>
     ),
   });
 
+// The tasks written in the form of a new plan. Pages from before this was added send none.
+const getNewTasksSchema = (t) =>
+  z
+    .array(
+      z.object({
+        title: taskTitleSchema(t),
+        isDone: z.boolean(t("Choose done or not done.")),
+      }),
+      t("The tasks are not valid."),
+    )
+    .max(PLAN_TASKS_MAX, t("Add {max} tasks or fewer.", { max: PLAN_TASKS_MAX }))
+    .default([]);
+
 const getEntrySchema = (t) =>
   z.object({
     planId: getPlanIdSchema(t),
@@ -83,15 +97,36 @@ export async function createPlan(input) {
   if (!kind.success) return { error: kind.error.issues[0].message };
   const { details, error } = parseDetails(input, kind.data, await getLanguage(), t);
   if (error) return { error };
+  // A number plan has no tasks
+  const newTasks = getNewTasksSchema(t).safeParse(kind.data === "tasks" ? input.tasks : []);
+  if (!newTasks.success) return { error: newTasks.error.issues[0].message };
+
+  const planId = new ObjectId();
+  const createdAt = new Date();
+  const plan = { _id: planId, userId: user.id, kind: kind.data, ...details, createdAt };
+  const taskRows = newTasks.data.map(({ title, isDone }) => ({
+    _id: new ObjectId(), // each one is higher, so the tasks keep their order
+    userId: user.id,
+    title,
+    note: "",
+    status: isDone ? "done" : "todo",
+    priority: "medium",
+    projectId: null,
+    planId,
+    dueDate: null,
+    completedDate: isDone ? getDhakaToday() : null,
+    createdAt,
+  }));
 
   try {
-    const collection = await getPlansCollection();
-    await collection.insertOne({
-      userId: user.id,
-      kind: kind.data,
-      ...details,
-      createdAt: new Date(),
-    });
+    const [plans, tasks] = await Promise.all([getPlansCollection(), getTasksCollection()]);
+    // One transaction: the plan and its tasks, or nothing
+    await client.withSession((session) =>
+      session.withTransaction(async () => {
+        await plans.insertOne(plan, { session });
+        if (taskRows.length > 0) await tasks.insertMany(taskRows, { session });
+      }),
+    );
   } catch (error) {
     console.error("Creating a plan failed:", error);
     return getSaveError(t);
