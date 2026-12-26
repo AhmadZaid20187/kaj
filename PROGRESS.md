@@ -8,7 +8,7 @@ Kaj is a personal task and plan tracker. Users will add tasks and group them in 
 
 - Setup: Next.js app with Tailwind CSS and HeroUI, the other packages installed, shared styles, and a simple first page
 - Database and login: MongoDB, register, log in and log out with email and password, and a simple private dashboard page
-- Dashboard layout: logo and icon, sidebar, phone menu, top bar with a user menu, and empty Overview, Tasks, Plans, Projects and Settings pages
+- Dashboard layout: logo and icon, sidebar (a bottom bar on phones), top bar with a user menu, and empty Overview, Tasks, Plans, Projects and Settings pages
 - Projects: add, edit and delete projects with a name, icon and color, and four default projects for new users
 - Tasks: add, edit, tick and delete tasks with a status, priority, project, due date and note. The day a task is done is saved for the charts. A project that has tasks can't be deleted.
 - Plans and goals: plans from one month to one year that count finished tasks or a number, with a percent, a status and a "Progress over time" chart. Tasks can be linked to a plan. Progress is always worked out from the tasks and amounts, never saved.

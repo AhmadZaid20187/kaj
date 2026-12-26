@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import Icon from "@/components/dashboard/Icon";
 import { NAV_LINKS, isActiveLink } from "@/components/dashboard/nav";
 
-// Used by the desktop sidebar and the mobile menu (which closes with onNavigate)
-export default function NavLinks({ onNavigate }) {
+// The links in the desktop sidebar
+export default function NavLinks() {
   const pathname = usePathname();
 
   return (
@@ -18,7 +18,6 @@ export default function NavLinks({ onNavigate }) {
             <li key={href}>
               <Link
                 href={href}
-                onClick={onNavigate}
                 aria-current={isActive ? "page" : undefined}
                 className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors ${
                   isActive

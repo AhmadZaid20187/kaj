@@ -1,3 +1,4 @@
+import BottomNav from "@/components/dashboard/BottomNav";
 import Sidebar from "@/components/dashboard/Sidebar";
 import TopBar from "@/components/dashboard/TopBar";
 import { requireUser } from "@/lib/session";
@@ -13,6 +14,7 @@ export default async function DashboardLayout({ children }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar name={user.name} email={user.email} />
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
+        <BottomNav />
       </div>
     </div>
   );

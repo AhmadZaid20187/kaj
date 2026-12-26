@@ -1,4 +1,4 @@
-// Sidebar links. The top bar also reads its page title from here.
+// The links of the sidebar and the bottom bar. The top bar also reads its page title from here.
 // icon: the path of a 24x24 outline icon
 export const NAV_LINKS = [
   { href: "/dashboard", label: "Overview", icon: "M4 4h6v7H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 15h6v5H4z" },

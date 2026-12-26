@@ -68,6 +68,11 @@
   }
 }
 
+/* Keeps what gets the keyboard focus out from under the top bar and the bottom bar */
+html {
+  scroll-padding-block: 5rem;
+}
+
 /* The line through a done daily task. It is a background, so it can be drawn from
    start to end, and it goes on over the next lines when the title wraps. */
 .strike {
