@@ -48,6 +48,10 @@ const AUTH_ERRORS = {
     ),
     values: { minutes: FRESH_LOGIN_MINUTES },
   },
+  // The demo account can only be looked at (see demo.js)
+  DEMO_READ_ONLY: {
+    text: markText("This is a read-only demo. Sign up to add your own tasks."),
+  },
   LOGGED_OUT: { text: markText("You are logged out. Log in and try again.") },
   TOO_MANY_TRIES: { text: markText("Too many tries. Wait a moment and try again.") },
   OFFLINE: { text: markText("Couldn't reach Kaj. Check your internet and try again.") },

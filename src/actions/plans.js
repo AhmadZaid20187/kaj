@@ -4,6 +4,7 @@ import { ObjectId } from "mongodb";
 import { z } from "zod";
 import { formatDate, getDhakaToday } from "@/lib/dates";
 import { client } from "@/lib/db";
+import { getDemoError, isDemoUser } from "@/lib/demo";
 import { toEnglishDigits } from "@/lib/i18n";
 import { getLanguage, getT } from "@/lib/language";
 import {
@@ -93,6 +94,7 @@ function parseDetails(input, kind, language, t) {
 export async function createPlan(input) {
   const user = await requireUser();
   const t = await getT();
+  if (isDemoUser(user)) return getDemoError(t);
   const kind = getKindSchema(t).safeParse(input?.kind);
   if (!kind.success) return { error: kind.error.issues[0].message };
   const { details, error } = parseDetails(input, kind.data, await getLanguage(), t);
@@ -139,6 +141,7 @@ export async function createPlan(input) {
 export async function updatePlan(input) {
   const user = await requireUser();
   const t = await getT();
+  if (isDemoUser(user)) return getDemoError(t);
   const id = getPlanIdSchema(t).safeParse(input?.id);
   if (!id.success) return { error: id.error.issues[0].message };
 
@@ -191,6 +194,7 @@ export async function updatePlan(input) {
 export async function deletePlan(id) {
   const user = await requireUser();
   const t = await getT();
+  if (isDemoUser(user)) return getDemoError(t);
   const parsed = getPlanIdSchema(t).safeParse(id);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -223,6 +227,7 @@ export async function deletePlan(id) {
 export async function createPlanEntry(input) {
   const user = await requireUser();
   const t = await getT();
+  if (isDemoUser(user)) return getDemoError(t);
   const parsed = getEntrySchema(t).safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -265,6 +270,7 @@ export async function createPlanEntry(input) {
 export async function deletePlanEntry(id) {
   const user = await requireUser();
   const t = await getT();
+  if (isDemoUser(user)) return getDemoError(t);
   const parsed = getEntryIdSchema(t).safeParse(id);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 

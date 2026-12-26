@@ -5,6 +5,7 @@ import PasswordForm from "@/components/settings/PasswordForm";
 import Panel from "@/components/ui/Panel";
 import { auth } from "@/lib/auth";
 import { getAuthMessage, getGoogleErrorCode } from "@/lib/auth-errors";
+import { getShownEmail } from "@/lib/demo";
 import { getGoogleKeys } from "@/lib/google";
 import { getT } from "@/lib/language";
 import { requireUser } from "@/lib/session";
@@ -16,10 +17,11 @@ export async function generateMetadata() {
 }
 
 export default async function SettingsPage({ searchParams }) {
-  const { id, name, email } = await requireUser();
+  const user = await requireUser();
   const t = await getT();
+  const email = getShownEmail(user, t);
   const { internalAdapter } = await auth.$context;
-  const { hasPassword, hasGoogle } = getLoginMethods(await internalAdapter.findAccounts(id));
+  const { hasPassword, hasGoogle } = getLoginMethods(await internalAdapter.findAccounts(user.id));
   const isGoogleOn = getGoogleKeys() !== null;
   const googleErrorCode = getGoogleErrorCode((await searchParams).error); // after connecting failed
 
@@ -29,7 +31,7 @@ export default async function SettingsPage({ searchParams }) {
       <p className="mt-1 text-muted">{t("Your name, password and account.")}</p>
       <div className="mt-6 flex max-w-xl flex-col gap-4">
         <Panel title={t("Profile")} description={<span className="wrap-anywhere">{email}</span>}>
-          <NameForm name={name} />
+          <NameForm name={user.name} />
         </Panel>
         {hasPassword ? (
           <Panel title={t("Password")} description={t("Changing it logs you out on your other devices.")}>

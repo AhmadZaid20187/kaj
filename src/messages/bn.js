@@ -446,6 +446,9 @@ const bn = {
     "এই ইমেইলে আগেই একটি অ্যাকাউন্ট আছে। লগ ইন করুন।",
   "You logged in more than {minutes} minutes ago. Log in again, then delete your account.":
     "আপনি {minutes} মিনিটের বেশি আগে লগ ইন করেছেন। আবার লগ ইন করে অ্যাকাউন্ট মুছুন।",
+  "This is a read-only demo. Sign up to add your own tasks.":
+    "এই ডেমো শুধু দেখার জন্য। নিজের কাজ যোগ করতে অ্যাকাউন্ট খুলুন।",
+  "Shared demo account": "সবার জন্য ডেমো অ্যাকাউন্ট",
   "You are logged out. Log in and try again.":
     "আপনি লগ আউট হয়ে গেছেন। লগ ইন করে আবার চেষ্টা করুন।",
   "Too many tries. Wait a moment and try again.":

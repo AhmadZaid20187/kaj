@@ -6,6 +6,7 @@ import { DAILY_NOTE_MAX, DAILY_TITLE_MAX, isValidTime } from "@/lib/daily";
 import { getDailyLogsCollection, getDailyTasksCollection } from "@/lib/daily-db";
 import { addDays, getDhakaToday } from "@/lib/dates";
 import { client } from "@/lib/db";
+import { getDemoError, isDemoUser } from "@/lib/demo";
 import { getT } from "@/lib/language";
 import { refreshPages } from "@/lib/refresh-pages";
 import { requireUser } from "@/lib/session";
@@ -48,6 +49,7 @@ const DUPLICATE_KEY = 11000; // MongoDB's error code for a unique index
 export async function createDailyTask(input) {
   const user = await requireUser();
   const t = await getT();
+  if (isDemoUser(user)) return getDemoError(t);
   const parsed = getCreateSchema(t).safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -74,6 +76,7 @@ export async function createDailyTask(input) {
 export async function updateDailyTask(input) {
   const user = await requireUser();
   const t = await getT();
+  if (isDemoUser(user)) return getDemoError(t);
   const parsed = getUpdateSchema(t).safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -99,6 +102,7 @@ export async function updateDailyTask(input) {
 export async function setDailyTaskDone(input) {
   const user = await requireUser();
   const t = await getT();
+  if (isDemoUser(user)) return getDemoError(t);
   const parsed = getSetDoneSchema(t).safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -140,6 +144,7 @@ export async function setDailyTaskDone(input) {
 export async function deleteDailyTask(id) {
   const user = await requireUser();
   const t = await getT();
+  if (isDemoUser(user)) return getDemoError(t);
   const parsed = getIdSchema(t).safeParse(id);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 

@@ -4,6 +4,7 @@ import { nextCookies } from "better-auth/next-js";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { client, db } from "@/lib/db";
 import { deleteUserData } from "@/lib/delete-user-data";
+import { DEMO_ERROR_CODE, isDemoUser } from "@/lib/demo";
 import { getGoogleKeys } from "@/lib/google";
 import { getLanguage } from "@/lib/language";
 import { addDefaultProjects } from "@/lib/projects-db";
@@ -15,10 +16,32 @@ import {
   USER_NAME_MAX,
 } from "@/lib/user";
 
+// All that a demo visitor's browser may ask Better Auth for. Everything else is refused:
+// changing the account, but also reading, because the list of logins has the IP
+// addresses of other visitors. The two Google paths log the visitor in to their own
+// account. Connecting Google to this one is "/link-social", so it is refused.
+const DEMO_PATHS = [
+  "/sign-in/email",
+  "/sign-up/email",
+  "/sign-out",
+  "/sign-in/social",
+  "/callback/:id",
+];
+
 const googleKeys = getGoogleKeys();
 
 // An error with a code that auth-errors.js has a message for
 const badRequest = (code) => new APIError("BAD_REQUEST", { code, message: code });
+
+const getDemoRefusal = () =>
+  new APIError("FORBIDDEN", { code: DEMO_ERROR_CODE, message: DEMO_ERROR_CODE });
+
+async function checkDemo(context) {
+  // Our own server code has no request, and only reads the session
+  if (!context.request || DEMO_PATHS.includes(context.path)) return;
+  const login = await getSessionFromCtx(context);
+  if (login && isDemoUser(login.user)) throw getDemoRefusal();
+}
 
 function checkName(name) {
   if (typeof name !== "string" || !name.trim() || name.length > USER_NAME_MAX) {
@@ -92,7 +115,10 @@ export const auth = betterAuth({
     deleteUser: {
       enabled: true,
       // An error here stops the account from being deleted
-      beforeDelete: (user) => deleteUserData(user.id),
+      beforeDelete: async (user) => {
+        if (isDemoUser(user)) throw getDemoRefusal();
+        await deleteUserData(user.id);
+      },
     },
   },
 
@@ -107,6 +133,7 @@ export const auth = betterAuth({
 
   hooks: {
     before: createAuthMiddleware(async (context) => {
+      await checkDemo(context);
       const name = context.body?.name;
       if (context.path === "/sign-up/email") checkName(name);
       // Other details can be changed without sending a name

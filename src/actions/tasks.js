@@ -3,6 +3,7 @@
 import { ObjectId } from "mongodb";
 import { z } from "zod";
 import { getDhakaToday } from "@/lib/dates";
+import { getDemoError, isDemoUser } from "@/lib/demo";
 import { getT } from "@/lib/language";
 import { getPlansCollection } from "@/lib/plans-db";
 import { getProjectsCollection } from "@/lib/projects-db";
@@ -70,6 +71,7 @@ function getCompletedDateUpdate(status) {
 export async function createTask(input) {
   const user = await requireUser();
   const t = await getT();
+  if (isDemoUser(user)) return getDemoError(t);
   const parsed = getCreateSchema(t).safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -104,6 +106,7 @@ export async function createTask(input) {
 export async function updateTask(input) {
   const user = await requireUser();
   const t = await getT();
+  if (isDemoUser(user)) return getDemoError(t);
   const parsed = getUpdateSchema(t).safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -144,6 +147,7 @@ export async function updateTask(input) {
 export async function setTaskStatus(input) {
   const user = await requireUser();
   const t = await getT();
+  if (isDemoUser(user)) return getDemoError(t);
   const parsed = getSetStatusSchema(t).safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -166,6 +170,7 @@ export async function setTaskStatus(input) {
 export async function deleteTask(id) {
   const user = await requireUser();
   const t = await getT();
+  if (isDemoUser(user)) return getDemoError(t);
   const parsed = getIdSchema(t).safeParse(id);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 

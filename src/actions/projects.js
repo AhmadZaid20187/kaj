@@ -2,6 +2,7 @@
 
 import { ObjectId } from "mongodb";
 import { z } from "zod";
+import { getDemoError, isDemoUser } from "@/lib/demo";
 import { getT } from "@/lib/language";
 import { PROJECT_COLORS, PROJECT_ICONS, PROJECT_NAME_MAX } from "@/lib/projects";
 import { getProjectsCollection } from "@/lib/projects-db";
@@ -45,6 +46,7 @@ function getSaveError(error, name, t) {
 export async function createProject(input) {
   const user = await requireUser();
   const t = await getT();
+  if (isDemoUser(user)) return getDemoError(t);
   const parsed = getCreateSchema(t).safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -63,6 +65,7 @@ export async function createProject(input) {
 export async function updateProject(input) {
   const user = await requireUser();
   const t = await getT();
+  if (isDemoUser(user)) return getDemoError(t);
   const parsed = getUpdateSchema(t).safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -85,6 +88,7 @@ export async function updateProject(input) {
 export async function deleteProject(id) {
   const user = await requireUser();
   const t = await getT();
+  if (isDemoUser(user)) return getDemoError(t);
   const parsed = getIdSchema(t).safeParse(id);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
