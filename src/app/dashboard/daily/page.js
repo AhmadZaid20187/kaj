@@ -1,5 +1,5 @@
 import DailyManager from "@/components/daily/DailyManager";
-import { getDhakaToday } from "@/lib/dates";
+import { formatDate, getDhakaToday } from "@/lib/dates";
 import { requireUser } from "@/lib/session";
 import { getDailyTasks } from "@/queries/daily";
 
@@ -11,10 +11,9 @@ export default async function DailyPage() {
   const tasks = await getDailyTasks(date);
 
   return (
-    <>
-      <h1 className="font-title text-2xl">Daily</h1>
-      <p className="mt-1 text-muted">What you do every day.</p>
+    <div className="mx-auto max-w-2xl">
+      <h1 className="font-title text-3xl">{formatDate(date)}</h1>
       <DailyManager tasks={tasks} date={date} />
-    </>
+    </div>
   );
 }

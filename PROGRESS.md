@@ -19,9 +19,11 @@ Kaj is a personal task and plan tracker. Users will add tasks and group them in 
 - Google login (step 11, part 1): "Continue with Google" on the log in and sign up pages, and "Connect Google" in Settings. The log in page asks for the email first, then shows the password box. Users without a password delete their account by typing their email, within 10 minutes of logging in.
 - Daily tasks, part 1: the Daily page shows today's list with a tick box, an optional time and note, and "2 of 5 done" with a progress bar. A tick is saved for the day on the page (today or yesterday), and the count is always worked out, never saved.
 - Daily tasks, part 2: the Overview page shows how many daily tasks are done today, the ones missed yesterday with a tick box, and the ones missed on the 6 days before that. A task is never missed before its start date, and all of it is worked out from the ticks.
+- New look, stage 1: dark, warm colors with amber as the only accent, and new fonts (Hind Siliguri, and Tiro Bangla for page titles).
+- New look, stage 2: the Daily page looks like a notebook page, with the times on the left, a thin line, a "now" marker in Dhaka time, and a line through done tasks. The Overview uses the same rows.
 
 ## Next
 
 - Go live: set BETTER_AUTH_URL, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on Vercel, and add the live redirect URI in the Google Cloud console
-- Daily tasks, later parts: past days, pausing and a new look
+- Daily tasks, later parts: past days and pausing
 - Extras

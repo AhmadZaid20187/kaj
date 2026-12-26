@@ -2,11 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import { Button, Checkbox } from "@heroui/react";
-import { Clock, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { formatTime } from "@/lib/daily";
 
-// Without onEdit and onDelete, as on the Overview page, it has only the tick box
-export default function DailyItem({ task, onTick, onEdit, onDelete }) {
+// One plain row: the time, the rail, the tick box, then the title and note.
+// hasTimeColumn keeps a task without a time in line with the ones that have one.
+// Without onEdit and onDelete, as on the Overview page, it has only the tick box.
+export default function DailyItem({ task, hasTimeColumn, onTick, onEdit, onDelete }) {
   const { id, title, note, time, isDone, isSaving } = task;
   const boxRef = useRef(null);
 
@@ -21,38 +23,47 @@ export default function DailyItem({ task, onTick, onEdit, onDelete }) {
   }, [isSaving]);
 
   return (
-    <li className="flex items-start gap-1 rounded-2xl bg-surface p-2">
+    <li className="daily-row flex min-h-11 rounded-lg hover:bg-foreground/5">
+      {hasTimeColumn && (
+        <>
+          <p className="w-20 shrink-0 pe-3 pt-3 text-end text-sm text-muted tabular-nums">
+            {time && formatTime(time)}
+          </p>
+          {/* The rail. Rows have no space between them, so it is one long line. */}
+          <span aria-hidden="true" className={`w-px shrink-0 ${time ? "bg-(--segment)" : ""}`} />
+        </>
+      )}
+
       <Checkbox
         inputRef={boxRef}
         variant="secondary"
         aria-label={`${title}, done`}
+        className="shrink-0 pt-0.5"
         isSelected={isDone}
         isDisabled={isSaving}
         onChange={(willBeDone) => onTick(id, willBeDone)}
       >
-        {/* The padding makes the box easy to tap */}
-        <Checkbox.Content className="p-2.5">
-          <Checkbox.Control className={`size-5 ${isDone ? "" : "border-[1.5px] border-(--control-border)"}`}>
+        {/* The box looks 18px, and the padding makes the area to tap 40px */}
+        <Checkbox.Content className="p-2.75">
+          <Checkbox.Control
+            className={`size-4.5 ${isDone ? "" : "border-[1.5px] border-(--control-border)"}`}
+          >
             <Checkbox.Indicator />
           </Checkbox.Control>
         </Checkbox.Content>
       </Checkbox>
 
-      <div className="min-w-0 flex-1 py-2">
-        {time && (
-          <p className="mb-0.5 flex items-center gap-1 text-sm text-muted">
-            <Clock aria-hidden="true" className="size-4" />
-            {formatTime(time)}
-          </p>
-        )}
-        <p className={`font-medium wrap-anywhere ${isDone ? "text-muted line-through" : ""}`}>
-          {title}
+      <div className={`min-w-0 flex-1 py-2.5 ${isDone ? "text-muted" : ""}`}>
+        <p className="text-base wrap-anywhere">
+          <span className="strike" data-done={isDone}>
+            {title}
+          </span>
         </p>
-        {note && <p className="mt-1 text-sm whitespace-pre-line wrap-anywhere text-muted">{note}</p>}
+        {note && <p className="text-sm whitespace-pre-line wrap-anywhere text-muted">{note}</p>}
       </div>
 
       {onEdit && (
-        <div className="flex">
+        <div className="daily-actions flex h-11 shrink-0 items-center">
           <Button
             isIconOnly
             size="sm"

@@ -2,7 +2,7 @@
 
 import { ProgressBar } from "@heroui/react";
 
-// "2 of 5 done" with a thin bar. count must be above 0.
+// "2 of 5 done" with a thin amber line. count must be above 0.
 export default function DailyProgress({ doneCount, count }) {
   return (
     <>
@@ -14,11 +14,10 @@ export default function DailyProgress({ doneCount, count }) {
         value={doneCount}
         maxValue={count}
         valueLabel={`${doneCount} of ${count}`}
-        color={doneCount === count ? "success" : "accent"}
-        size="sm"
+        color="accent"
         className="mt-2"
       >
-        <ProgressBar.Track>
+        <ProgressBar.Track className="h-0.5">
           <ProgressBar.Fill />
         </ProgressBar.Track>
       </ProgressBar>

@@ -2,16 +2,18 @@ import { Skeleton } from "@heroui/react";
 
 export default function DailyLoading() {
   return (
-    <div role="status">
+    <div role="status" className="mx-auto max-w-2xl">
       <span className="sr-only">Loading daily tasks</span>
-      <Skeleton className="h-8 w-24 rounded-lg" />
-      <Skeleton className="mt-2 h-5 w-48 max-w-full rounded-lg" />
-      <Skeleton className="mt-4 h-10 w-36 rounded-3xl" />
-      <Skeleton className="mt-8 h-7 w-32 rounded-lg" />
-      <Skeleton className="mt-3 h-8 rounded-lg" />
-      <div className="mt-4 flex flex-col gap-3">
+      <Skeleton className="h-9 w-44 rounded-lg" />
+      <Skeleton className="mt-3 h-5 w-24 rounded-lg" />
+      <Skeleton className="mt-2 h-0.5" />
+      <div className="mt-6 flex flex-col">
         {Array.from({ length: 5 }, (_, index) => (
-          <Skeleton key={index} className="h-20 rounded-2xl" />
+          <div key={index} className="flex h-11 items-center">
+            <Skeleton className="ms-3 h-4 w-14 rounded-md" />
+            <Skeleton className="ms-6 size-4.5 rounded-md" />
+            <Skeleton className="ms-3 h-4 w-40 rounded-md" />
+          </div>
         ))}
       </div>
     </div>

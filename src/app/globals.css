@@ -68,6 +68,30 @@
   }
 }
 
+/* The line through a done daily task. It is a background, so it can be drawn from
+   start to end, and it goes on over the next lines when the title wraps. */
+.strike {
+  background: linear-gradient(currentcolor, currentcolor) 0 50% / 0 1px no-repeat;
+}
+
+.strike[data-done="true"] {
+  background-size: 100% 1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strike {
+    transition: background-size 180ms ease-out;
+  }
+}
+
+/* Edit and delete of a daily task: with only a mouse they show when the row is
+   pointed at or has the keyboard focus. With a touch screen they always show. */
+@media (hover: hover) and (not (any-pointer: coarse)) {
+  .daily-row:not(:hover, :focus-within) .daily-actions {
+    opacity: 0;
+  }
+}
+
 /* Changes nothing you see. It tells AuthForm.js that the browser filled in the email. */
 @keyframes autofilled {
   from {
