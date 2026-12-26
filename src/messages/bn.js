@@ -211,8 +211,8 @@ const bn = {
   "Loading plans": "পরিকল্পনা আসছে",
   "Your goals for the next months.": "আগামী মাসগুলোর লক্ষ্য।",
   "No plans yet": "এখনো কোনো পরিকল্পনা নেই",
-  "Add a goal for the next month, or for up to a year.":
-    "আগামী এক মাস থেকে এক বছরের জন্য একটি লক্ষ্য যোগ করুন।",
+  "Add a goal for one day, for some months, or for a lifetime.":
+    "এক দিন, কয়েক মাস বা আজীবনের জন্য একটি লক্ষ্য যোগ করুন।",
   "{done} of {target} {unit}": "{target} {unit}-এর মধ্যে {done}",
   "{done} of 1 task done": "১টি কাজের মধ্যে {done}টি হয়েছে",
   "{done} of {target} tasks done": "{target}টি কাজের মধ্যে {done}টি হয়েছে",
@@ -221,6 +221,7 @@ const bn = {
   "Time passed, last day": "সময় গেছে, আজ শেষ দিন",
   "Time passed of {title}": "{title}: কতটা সময় গেছে",
   Achieved: "লক্ষ্য পূরণ হয়েছে",
+  "In progress": "চলছে",
   "On track": "ঠিকমতো চলছে",
   Behind: "পিছিয়ে আছে",
   "Not started": "শুরু হয়নি",
@@ -250,6 +251,11 @@ const bn = {
   books: "বই",
   "Start date": "শুরুর তারিখ",
   "End date": "শেষের তারিখ",
+  "Daily|plan": "দৈনিক",
+  Lifetime: "আজীবন",
+  "Lifetime, from {date}": "আজীবন, {date} থেকে",
+  "This plan is for one day.": "এই পরিকল্পনা এক দিনের।",
+  "This plan has no end date.": "এই পরিকল্পনার শেষের তারিখ নেই।",
   "Set the end date": "শেষের তারিখ ঠিক করুন",
   "1 month": "১ মাস",
   "3 months": "৩ মাস",
@@ -297,9 +303,9 @@ const bn = {
   "Use {max} characters or fewer in the goal.": "লক্ষ্য {max} অক্ষরের মধ্যে লিখুন।",
   "Choose a valid start date.": "শুরুর তারিখ সঠিকভাবে দিন।",
   "Choose a valid end date.": "শেষের তারিখ সঠিকভাবে দিন।",
-  "The end date must be after the start date.": "শেষের তারিখ শুরুর তারিখের পরে হতে হবে।",
-  "A plan must last at least one month. Choose {date} or later as the end date.":
-    "পরিকল্পনা কমপক্ষে এক মাসের হতে হবে। শেষের তারিখ {date} বা তার পরে দিন।",
+  "The end date can't be before the start date.": "শেষের তারিখ শুরুর তারিখের আগে হতে পারে না।",
+  "A plan must last one day or at least one month. Choose {date} or later as the end date.":
+    "পরিকল্পনা এক দিনের বা কমপক্ষে এক মাসের হতে হবে। শেষের তারিখ {date} বা তার পরে দিন।",
   "A plan can't be longer than one year. Choose {date} or earlier as the end date.":
     "পরিকল্পনা এক বছরের বেশি হতে পারে না। শেষের তারিখ {date} বা তার আগে দিন।",
   "Enter the number to reach, as a whole number above 0.":
@@ -309,6 +315,7 @@ const bn = {
     "কী গুনবেন তা {max} অক্ষরের মধ্যে লিখুন।",
   "Enter a whole number above 0.": "০-এর চেয়ে বড় পূর্ণ সংখ্যা লিখুন।",
   "The date can't be in the future.": "আজকের পরের তারিখ দেওয়া যাবে না।",
+  "Choose {date} or a later date.": "{date} বা তার পরের তারিখ দিন।",
   "Choose a date from {start} to {end}.": "{start} থেকে {end}-এর মধ্যে তারিখ দিন।",
   "1 amount you added is outside these dates. Choose other dates, or delete it first.":
     "আপনার যোগ করা ১টি পরিমাণ এই তারিখের বাইরে। অন্য তারিখ দিন, অথবা আগে সেটি মুছুন।",

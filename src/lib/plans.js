@@ -23,14 +23,19 @@ export function getPlanEnd(startDate, months) {
   return isSameDay ? addDays(next, -1) : next;
 }
 
-// The message when a plan is too short or too long, or ""
+// A plan lasts one day ("Daily"), one month to one year, or a lifetime. A lifetime plan
+// has null as its endDate.
+export const isOneDay = ({ startDate, endDate }) => endDate === startDate;
+
+// The message when the dates of a plan don't fit, or ""
 export function getPlanDatesError({ startDate, endDate }, language, t) {
-  if (endDate < startDate) return t("The end date must be after the start date.");
+  if (endDate === null || endDate === startDate) return "";
+  if (endDate < startDate) return t("The end date can't be before the start date.");
 
   const earliest = getPlanEnd(startDate, 1);
   if (endDate < earliest) {
     return t(
-      "A plan must last at least one month. Choose {date} or later as the end date.",
+      "A plan must last one day or at least one month. Choose {date} or later as the end date.",
       { date: formatDate(earliest, language) },
     );
   }
@@ -42,6 +47,14 @@ export function getPlanDatesError({ startDate, endDate }, language, t) {
     );
   }
   return "";
+}
+
+// "1 Jan 2027 to 31 Jan 2027", "1 Jan 2027" or "Lifetime, from 1 Jan 2027"
+export function formatPlanDates(plan, language, t) {
+  const start = formatDate(plan.startDate, language);
+  if (plan.endDate === null) return t("Lifetime, from {date}", { date: start });
+  if (isOneDay(plan)) return start;
+  return t("{start} to {end}", { start, end: formatDate(plan.endDate, language) });
 }
 
 // (3, "books") -> "3 books". The unit is the user's own word.

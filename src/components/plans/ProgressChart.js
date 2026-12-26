@@ -13,6 +13,10 @@ const SERIES = [
   { key: "planned", name: markText("Planned"), color: "#62626b", dash: "6 4" },
 ];
 
+// A lifetime plan has no planned line
+const getSeries = (points) =>
+  SERIES.filter(({ key }) => key !== "planned" || points[0].planned !== null);
+
 const TICK = { fill: "var(--muted)", fontSize: 12 };
 
 const toTime = (date) => Date.parse(`${date}T00:00:00Z`);
@@ -34,14 +38,14 @@ function LineSample({ color, dash }) {
   );
 }
 
-function PointTooltip({ active, payload, startDate }) {
+function PointTooltip({ active, payload, startDate, series }) {
   const { language, t } = useLanguage();
   if (!active || !payload?.length) return null;
   const point = payload[0].payload;
   return (
     <div className="w-max rounded-xl bg-overlay px-3 py-2 text-sm shadow-lg">
       <p className="mb-1 text-muted">{getPointName(point, startDate, language, t)}</p>
-      {SERIES.map(({ key, name, color, dash }) => (
+      {series.map(({ key, name, color, dash }) => (
         <p key={key} className="flex items-center gap-2">
           <LineSample color={color} dash={dash} />
           {t(name)}
@@ -57,6 +61,7 @@ function PointTooltip({ active, payload, startDate }) {
 // points come from getChartPoints() in src/lib/plan-progress.js
 export default function ProgressChart({ points, startDate }) {
   const { language, t } = useLanguage();
+  const series = getSeries(points);
   // Real times on the axis, so the space between two dates matches the days
   const data = points.map((point) => ({ ...point, time: toTime(point.date) }));
   const lastAchieved = points.findLast(({ achieved }) => achieved !== null);
@@ -82,7 +87,7 @@ export default function ProgressChart({ points, startDate }) {
     <section className="mt-3 min-w-0 rounded-2xl bg-surface p-4 sm:p-5">
       <h2 className="font-medium">{t("Progress over time")}</h2>
       <ul aria-hidden="true" className="mt-2 flex gap-4 text-sm">
-        {SERIES.map(({ key, name, color, dash }) => (
+        {series.map(({ key, name, color, dash }) => (
           <li key={key} className="flex items-center gap-2">
             <LineSample color={color} dash={dash} />
             {t(name)}
@@ -120,11 +125,11 @@ export default function ProgressChart({ points, startDate }) {
               width="auto"
             />
             <Tooltip
-              content={<PointTooltip startDate={startDate} />}
+              content={<PointTooltip startDate={startDate} series={series} />}
               cursor={{ stroke: "var(--muted)", strokeOpacity: 0.4 }}
             />
             {/* Achieved is drawn last, so it is on top */}
-            {SERIES.toReversed().map(({ key, name, color, dash }) => (
+            {series.toReversed().map(({ key, name, color, dash }) => (
               <Line
                 key={key}
                 dataKey={key}
@@ -147,16 +152,20 @@ export default function ProgressChart({ points, startDate }) {
           <thead>
             <tr>
               <th scope="col">{t("Date")}</th>
-              <th scope="col">{t("Achieved|chart")}</th>
-              <th scope="col">{t("Planned")}</th>
+              {series.map(({ key, name }) => (
+                <th key={key} scope="col">
+                  {t(name)}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
             {points.map((point) => (
               <tr key={point.date}>
                 <th scope="row">{getPointName(point, startDate, language, t)}</th>
-                <td>{getPercentText(point.achieved, language, t)}</td>
-                <td>{getPercentText(point.planned, language, t)}</td>
+                {series.map(({ key }) => (
+                  <td key={key}>{getPercentText(point[key], language, t)}</td>
+                ))}
               </tr>
             ))}
           </tbody>

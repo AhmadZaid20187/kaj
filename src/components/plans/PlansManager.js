@@ -36,7 +36,7 @@ export default function PlansManager({ plans, today }) {
       </Button>
 
       {plans.length === 0 ? (
-        <EmptyState title={t("No plans yet")} text={t("Add a goal for the next month, or for up to a year.")} />
+        <EmptyState title={t("No plans yet")} text={t("Add a goal for one day, for some months, or for a lifetime.")} />
       ) : (
         <ul className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
           {plans.map((plan) => (

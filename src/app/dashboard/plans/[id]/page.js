@@ -5,8 +5,9 @@ import PlanEntries from "@/components/plans/PlanEntries";
 import PlanProgress from "@/components/plans/PlanProgress";
 import PlanTasks from "@/components/plans/PlanTasks";
 import ProgressChart from "@/components/plans/ProgressChart";
-import { formatDate, getDhakaToday } from "@/lib/dates";
+import { getDhakaToday } from "@/lib/dates";
 import { getLanguage, getT } from "@/lib/language";
+import { formatPlanDates } from "@/lib/plans";
 import { requireUser } from "@/lib/session";
 import { getPlan, getTaskPlans } from "@/queries/plans";
 import { getProjects } from "@/queries/projects";
@@ -47,18 +48,15 @@ export default async function PlanPage({ params }) {
         {t("All plans")}
       </Link>
       <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{plan.title}</h1>
-      <p className="mt-1 text-muted">
-        {t("{start} to {end}", {
-          start: formatDate(plan.startDate, language),
-          end: formatDate(plan.endDate, language),
-        })}
-      </p>
+      <p className="mt-1 text-muted">{formatPlanDates(plan, language, t)}</p>
       {plan.note && <p className="mt-2 whitespace-pre-line wrap-anywhere">{plan.note}</p>}
 
       <div className="mt-6 rounded-2xl bg-surface p-4 sm:p-5">
         <PlanProgress plan={plan} />
       </div>
-      <ProgressChart points={plan.points} startDate={plan.startDate} />
+      {plan.points.length > 0 && (
+        <ProgressChart points={plan.points} startDate={plan.startDate} />
+      )}
 
       {plan.kind === "tasks" ? (
         <PlanChecklist planId={plan.id} today={today} />

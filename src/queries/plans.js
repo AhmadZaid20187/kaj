@@ -16,8 +16,14 @@ function toPlainPlan(plan, done, target, today) {
   return { ...plain, ...getProgress(plain, today) };
 }
 
+// The first to end comes first. Lifetime plans have no end date, so they come last.
+function sortByEnd(plans) {
+  const hasEnd = ({ endDate }) => endDate !== null;
+  return [...plans.filter(hasEnd), ...plans.filter((plan) => !hasEnd(plan))];
+}
+
 // All of the signed-in user's plans with their progress. The first to end comes
-// first, and plans that are over come last.
+// first, then the lifetime ones, and plans that are over come last.
 export async function getPlans() {
   const { id: userId } = await requireUser();
   const today = getDhakaToday();
@@ -61,8 +67,8 @@ export async function getPlans() {
     return toPlainPlan(plan, done, all, today);
   });
 
-  const isOver = (plan) => plan.endDate < today;
-  return [...result.filter((plan) => !isOver(plan)), ...result.filter(isOver)];
+  const isOver = ({ endDate }) => endDate !== null && endDate < today;
+  return [...sortByEnd(result.filter((plan) => !isOver(plan))), ...result.filter(isOver)];
 }
 
 // The plans that a task can be linked to, for the task form: [{ id, title }]
@@ -70,7 +76,7 @@ export async function getTaskPlans() {
   const { id: userId } = await requireUser();
   const collection = await getPlansCollection();
   const plans = await collection.find({ userId, kind: "tasks" }).sort({ endDate: 1, _id: 1 }).toArray();
-  return plans.map(({ _id, title }) => ({ id: _id.toString(), title }));
+  return sortByEnd(plans).map(({ _id, title }) => ({ id: _id.toString(), title }));
 }
 
 // One plan with its progress, chart points and entries, or null when this user has

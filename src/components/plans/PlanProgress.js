@@ -1,7 +1,9 @@
 "use client";
 
 import { ProgressBar } from "@heroui/react";
-import { CalendarClock, CalendarX, CircleCheck, ListPlus, TriangleAlert, Trophy } from "lucide-react";
+import {
+  CalendarClock, CalendarX, CircleCheck, Hourglass, ListPlus, TriangleAlert, Trophy,
+} from "lucide-react";
 import { useLanguage } from "@/components/language/LanguageProvider";
 import { formatNumber, markText } from "@/lib/i18n";
 import { formatDone } from "@/lib/plans";
@@ -13,6 +15,7 @@ const STATUSES = {
   ended: { label: markText("Ended"), icon: CalendarX, textClass: "text-red-700" },
   noTasks: { label: markText("Add tasks to this plan"), icon: ListPlus, textClass: "text-muted" },
   behind: { label: markText("Behind"), icon: TriangleAlert, textClass: "text-amber-700" },
+  inProgress: { label: markText("In progress"), icon: Hourglass, textClass: "text-muted" },
   onTrack: { label: markText("On track"), icon: CircleCheck, textClass: "text-green-700" },
 };
 

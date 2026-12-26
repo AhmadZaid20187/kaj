@@ -101,7 +101,10 @@ export default function PlanEntries({ plan, today }) {
           })}
         </p>
       ) : (
-        <EntryForm plan={plan} lastDate={today < plan.endDate ? today : plan.endDate} />
+        <EntryForm
+          plan={plan}
+          lastDate={plan.endDate === null || today < plan.endDate ? today : plan.endDate}
+        />
       )}
 
       {plan.entries.length > 0 && (

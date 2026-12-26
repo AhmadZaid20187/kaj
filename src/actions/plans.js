@@ -42,7 +42,7 @@ const getTasksPlanSchema = (t) =>
       t("Use {max} characters or fewer in the goal.", { max: PLAN_TITLE_MAX }),
     ),
     startDate: dateSchema(t("Choose a valid start date.")),
-    endDate: dateSchema(t("Choose a valid end date.")),
+    endDate: dateSchema(t("Choose a valid end date.")).nullable(), // null for a lifetime plan
     note: noteSchema(PLAN_NOTE_MAX, t),
   });
 
@@ -153,11 +153,14 @@ export async function updatePlan(input) {
     if (error) return { error };
 
     // Every entry must stay inside the plan's dates
+    const { startDate, endDate } = details;
+    const outsideDates = [{ date: { $lt: startDate } }];
+    if (endDate !== null) outsideDates.push({ date: { $gt: endDate } });
     const entries = await getPlanEntriesCollection();
     const outside = await entries.countDocuments({
       userId: user.id,
       planId: _id,
-      $or: [{ date: { $lt: details.startDate } }, { date: { $gt: details.endDate } }],
+      $or: outsideDates,
     });
     if (outside > 0) {
       return {
@@ -233,13 +236,18 @@ export async function createPlanEntry(input) {
     if (date > getDhakaToday()) {
       return { error: t("The date can't be in the future.") };
     }
-    if (date < plan.startDate || date > plan.endDate) {
+    const { startDate, endDate } = plan;
+    if (date < startDate || (endDate !== null && date > endDate)) {
       const language = await getLanguage();
+      const start = formatDate(startDate, language);
       return {
-        error: t("Choose a date from {start} to {end}.", {
-          start: formatDate(plan.startDate, language),
-          end: formatDate(plan.endDate, language),
-        }),
+        error:
+          endDate === null
+            ? t("Choose {date} or a later date.", { date: start })
+            : t("Choose a date from {start} to {end}.", {
+                start,
+                end: formatDate(endDate, language),
+              }),
       };
     }
 

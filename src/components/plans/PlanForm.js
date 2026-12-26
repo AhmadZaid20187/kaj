@@ -16,11 +16,14 @@ import {
 } from "@/lib/plans";
 import { toOptions } from "@/lib/tasks";
 
+// getEnd gives the end date from the start date. A lifetime plan has none.
 const LENGTHS = [
-  { months: 1, label: markText("1 month") },
-  { months: 3, label: markText("3 months") },
-  { months: 6, label: markText("6 months") },
-  { months: 12, label: markText("1 year") },
+  { label: markText("Daily|plan"), getEnd: (startDate) => startDate },
+  { label: markText("1 month"), getEnd: (startDate) => getPlanEnd(startDate, 1) },
+  { label: markText("3 months"), getEnd: (startDate) => getPlanEnd(startDate, 3) },
+  { label: markText("6 months"), getEnd: (startDate) => getPlanEnd(startDate, 6) },
+  { label: markText("1 year"), getEnd: (startDate) => getPlanEnd(startDate, 12) },
+  { label: markText("Lifetime"), getEnd: () => null },
 ];
 
 // The inside of the add/edit modal. With a plan it edits, without it adds.
@@ -34,12 +37,19 @@ export default function PlanForm({ plan, today, onClose }) {
   const [unit, setUnit] = useState(plan?.unit ?? "");
   const [taskRows, setTaskRows] = useState(() => [newTaskRow()]);
   const [startDate, setStartDate] = useState(plan?.startDate ?? today);
-  const [endDate, setEndDate] = useState(plan?.endDate ?? getPlanEnd(today, 1));
+  const [endDate, setEndDate] = useState(plan ? plan.endDate : getPlanEnd(today, 1));
   const [note, setNote] = useState(plan?.note ?? "");
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
   // Also true while the form closes, so a second quick click can't save another plan
   const isSent = useRef(false);
+
+  const hasStart = isValidDate(startDate);
+
+  function changeStart(newStart) {
+    if (endDate === startDate) setEndDate(newStart); // a daily plan stays one day
+    setStartDate(newStart);
+  }
 
   const checkDate = (value) =>
     value && !isValidDate(value) ? t("Choose a valid date.") : null;
@@ -147,7 +157,7 @@ export default function PlanForm({ plan, today, onClose }) {
           <TextField
             type="date"
             value={startDate}
-            onChange={setStartDate}
+            onChange={changeStart}
             isRequired
             fullWidth
             validate={checkDate}
@@ -156,32 +166,44 @@ export default function PlanForm({ plan, today, onClose }) {
             <Input variant="secondary" min={MIN_DATE} max={MAX_DATE} />
             <FieldMessage type="date" min={MIN_DATE} max={MAX_DATE} />
           </TextField>
-          <TextField
-            type="date"
-            value={endDate}
-            onChange={setEndDate}
-            isRequired
-            fullWidth
-            validate={checkDate}
-          >
-            <Label>{t("End date")}</Label>
-            <Input variant="secondary" min={MIN_DATE} max={MAX_DATE} />
-            <FieldMessage type="date" min={MIN_DATE} max={MAX_DATE} />
-          </TextField>
+          {endDate !== null && (
+            <TextField
+              type="date"
+              value={endDate}
+              onChange={setEndDate}
+              isRequired
+              fullWidth
+              validate={checkDate}
+            >
+              <Label>{t("End date")}</Label>
+              <Input variant="secondary" min={MIN_DATE} max={MAX_DATE} />
+              <FieldMessage type="date" min={MIN_DATE} max={MAX_DATE} />
+            </TextField>
+          )}
         </div>
 
-        <div role="group" aria-label={t("Set the end date")} className="flex flex-wrap gap-2">
-          {LENGTHS.map(({ months, label }) => (
-            <Button
-              key={months}
-              size="sm"
-              variant="secondary"
-              isDisabled={!isValidDate(startDate)}
-              onPress={() => setEndDate(getPlanEnd(startDate, months))}
-            >
-              {t(label)}
-            </Button>
-          ))}
+        <div>
+          <div role="group" aria-label={t("Set the end date")} className="flex flex-wrap gap-2">
+            {LENGTHS.map(({ label, getEnd }) => {
+              const isChosen = hasStart && endDate === getEnd(startDate);
+              return (
+                <Button
+                  key={label}
+                  size="sm"
+                  variant={isChosen ? "primary" : "secondary"}
+                  aria-pressed={isChosen}
+                  isDisabled={!hasStart}
+                  onPress={() => setEndDate(getEnd(startDate))}
+                >
+                  {t(label)}
+                </Button>
+              );
+            })}
+          </div>
+          <p role="status" className="mt-1 text-xs text-muted">
+            {endDate === null && t("This plan has no end date.")}
+            {hasStart && endDate === startDate && t("This plan is for one day.")}
+          </p>
         </div>
 
         <TextField value={note} onChange={setNote} fullWidth maxLength={PLAN_NOTE_MAX}>

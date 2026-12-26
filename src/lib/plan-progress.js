@@ -1,6 +1,7 @@
 // Works out how far a plan is. Progress is never saved: it always comes from the
 // plan's tasks or entries. Here, target is the number of tasks for a tasks plan.
 import { addDays, addMonths, countDays } from "@/lib/dates";
+import { isOneDay } from "@/lib/plans";
 
 const BEHIND_POINTS = 10;
 const WEEKLY_MAX_DAYS = 92; // longer plans get a chart point every month
@@ -12,8 +13,11 @@ export function getPercent(done, target) {
   return Math.min(100, Math.floor((done * 100) / target));
 }
 
-// How far the plan should be at the end of this day, if every day did the same
-export function getPlannedPercent({ startDate, endDate }, date) {
+// How far the plan should be at the end of this day, if every day did the same. A plan
+// for one day or a lifetime has nothing to compare with, so it gets null.
+function getPlannedPercent(plan, date) {
+  const { startDate, endDate } = plan;
+  if (endDate === null || isOneDay(plan)) return null;
   const allDays = countDays(startDate, endDate);
   const daysPassed = Math.max(0, Math.min(allDays, countDays(startDate, date)));
   return Math.floor((daysPassed * 100) / allDays);
@@ -22,30 +26,35 @@ export function getPlannedPercent({ startDate, endDate }, date) {
 function getStatus({ startDate, endDate, target }, percent, planned, today) {
   if (percent === 100) return "achieved";
   if (today < startDate) return "notStarted";
-  if (today > endDate) return "ended";
+  if (endDate !== null && today > endDate) return "ended";
   if (target === 0) return "noTasks";
+  if (planned === null) return "inProgress";
   if (percent < planned - BEHIND_POINTS) return "behind";
   return "onTrack";
 }
 
 // plan needs startDate, endDate, done and target. daysLeft counts today, so it is 1 on
-// the last day. It is null before the plan starts and after it ends.
+// the last day. It is null before the plan starts, after it ends, and without planned.
 export function getProgress(plan, today) {
   const percent = getPercent(plan.done, plan.target);
   const planned = getPlannedPercent(plan, today);
-  const isRunning = plan.startDate <= today && today <= plan.endDate;
+  const hasDaysLeft = planned !== null && plan.startDate <= today && today <= plan.endDate;
   return {
     percent,
     planned,
-    daysLeft: isRunning ? countDays(today, plan.endDate) : null,
+    daysLeft: hasDaysLeft ? countDays(today, plan.endDate) : null,
     status: getStatus(plan, percent, planned, today),
   };
 }
 
 // The points of the progress chart: [{ date, planned, achieved }]. achieved is null
-// after today. items is what was done: [{ date, amount }].
+// after today. items is what was done: [{ date, amount }]. A lifetime plan ends today
+// here, and planned is null. There are no points when there is nothing to draw.
 export function getChartPoints(plan, items, today) {
-  const { startDate, endDate, target } = plan;
+  const { startDate, target } = plan;
+  const endDate = plan.endDate ?? today;
+  if (isOneDay(plan) || endDate < startDate) return [];
+
   const isWeekly = countDays(startDate, endDate) <= WEEKLY_MAX_DAYS;
   const getStep = (index) =>
     isWeekly ? addDays(startDate, index * 7) : addMonths(startDate, index);

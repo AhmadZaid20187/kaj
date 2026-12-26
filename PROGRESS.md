@@ -2,7 +2,7 @@
 
 ## About the app
 
-Kaj is a personal task and plan tracker. Users will add tasks and group them in projects. They will also make plans that last from one month to one year. Each plan has a goal, and charts show how much of it is achieved, counted by finished tasks or by a number (for example, 7 of 12 books).
+Kaj is a personal task and plan tracker. Users will add tasks and group them in projects. They will also make plans that last one day, one month to one year, or a lifetime. Each plan has a goal, and charts show how much of it is achieved, counted by finished tasks or by a number (for example, 7 of 12 books).
 
 ## Done
 
@@ -24,6 +24,7 @@ Kaj is a personal task and plan tracker. Users will add tasks and group them in 
 - Bangla, stage 1: a BN / EN switch, remembered in a cookie, with Bangla digits and dates. The menu and the Daily page are in Bangla.
 - Bangla, stage 2: everything else is in Bangla too, with the errors from the server and from login. Fields show our own error messages, not the browser's. Bangla digits can be typed in plans. New users get the four default projects in the language they sign up with. `node scripts/check-bangla.mjs` finds missing and unused texts.
 - Plans with a checklist: the tasks of a plan are written in the new plan form (up to 50, saved with the plan in one transaction), and its page shows them as one list to tick, edit and add to. The Overview shows every plan under "Today and late". Each plan has a bar for what is done and a thin gray one for the time that has passed, with the days left.
+- Daily and lifetime plans: besides one month to one year, a plan can be for one day ("Daily") or have no end date ("Lifetime", saved with endDate null). Both say "In progress" and never "Behind", because there is no planned pace to compare with.
 
 ## Next
 
