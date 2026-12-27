@@ -49,7 +49,7 @@ function DeleteForm({ email, hasPassword, hasGoogle, isPending, setIsPending, on
       <AlertDialog.Body className="flex flex-col gap-4 p-1">
         <p className="wrap-anywhere">
           {t(
-            "This deletes the account {email} with all its tasks, daily tasks, plans, progress and projects. You can't undo this.",
+            "This deletes the account {email} with all its tasks, daily tasks, plans, progress, time entries and projects. You can't undo this.",
             { email },
           )}
         </p>

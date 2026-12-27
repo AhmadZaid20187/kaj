@@ -82,6 +82,9 @@ export default async function PrivacyPage() {
             <Item name={t("Your progress entries:")}>
               {t("the amount and date of each one you add to a plan.")}
             </Item>
+            <Item name={t("Your time entries:")}>
+              {t("what you did, for how long, the type, project and day, and when you added it.")}
+            </Item>
             <Item name={t("Your logins:")}>
               {t("for each login, the time, your IP address and the type of browser and device.")}
             </Item>
@@ -92,11 +95,11 @@ export default async function PrivacyPage() {
               {t("a short count of requests from an IP address, for example when logging in. It stops people from guessing passwords.")}
             </Item>
           </List>
-          <p>{t("Please don't write passwords or card numbers in your tasks, plans or notes.")}</p>
+          <p>{t("Please don't write passwords or card numbers in your tasks, plans, time entries or notes.")}</p>
         </Section>
 
         <Section title={t("In your browser")}>
-          <p>{t("Kaj uses one cookie to keep you logged in. While you log in with Google, another one protects that login. It ends after a few minutes. If you choose BN or EN, the cookie kaj-language remembers your language for one year. You are logged out if you don't use Kaj for about 7 days. When you log in or out, or change your account, a small entry in your browser's storage tells your other open Kaj tabs. It holds no name, email, tasks or plans.")}</p>
+          <p>{t("Kaj uses one cookie to keep you logged in. While you log in with Google, another one protects that login. It ends after a few minutes. If you choose BN or EN, the cookie kaj-language remembers your language for one year. You are logged out if you don't use Kaj for about 7 days. When you log in or out, or change your account, a small entry in your browser's storage tells your other open Kaj tabs. It holds no name, email, tasks, plans or time entries.")}</p>
         </Section>
 
         <Section title={t("Services Kaj uses")}>
@@ -121,12 +124,12 @@ export default async function PrivacyPage() {
         </Section>
 
         <Section title={t("Who can see your data")}>
-          <p>{t("Other users can't see your data. The person who runs Kaj can open the database, and could see your name, email, tasks, daily tasks, projects, plans, progress entries and logins there.")}</p>
+          <p>{t("Other users can't see your data. The person who runs Kaj can open the database, and could see your name, email, tasks, daily tasks, projects, plans, progress entries, time entries and logins there.")}</p>
         </Section>
 
         <Section title={t("Changing and deleting your data")}>
-          <p>{t("You can change or delete tasks, daily tasks, projects and plans at any time, and delete progress entries. Deleting a daily task also deletes the days you ticked it. You can change your name, and your password if you have one, in Settings.")}</p>
-          <p>{t("To delete everything, open Settings and choose Delete account. This removes your account, tasks, daily tasks, projects, plans, progress entries and login records from the database right away. It can't be undone. The count of tries has no name or email in it, and is removed separately. If you used Google, you can also remove Kaj in the settings of your Google account.")}</p>
+          <p>{t("You can change or delete tasks, daily tasks, projects, plans and time entries at any time, and delete progress entries. Deleting a daily task also deletes the days you ticked it. You can change your name, and your password if you have one, in Settings.")}</p>
+          <p>{t("To delete everything, open Settings and choose Delete account. This removes your account, tasks, daily tasks, projects, plans, progress entries, time entries and login records from the database right away. It can't be undone. The count of tries has no name or email in it, and is removed separately. If you used Google, you can also remove Kaj in the settings of your Google account.")}</p>
           <p>{t("Until you delete your account, your data is kept, including records of old logins that ended without logging out.")}</p>
         </Section>
 

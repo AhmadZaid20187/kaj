@@ -9,6 +9,7 @@ import { getProjectsCollection } from "@/lib/projects-db";
 import { refreshPages } from "@/lib/refresh-pages";
 import { requireUser } from "@/lib/session";
 import { getTasksCollection } from "@/lib/tasks-db";
+import { getTimeEntriesCollection } from "@/lib/time-db";
 import { idSchema, lineSchema } from "@/lib/validation";
 
 // Zod drops unknown fields, so a userId sent by the browser is never used.
@@ -107,6 +108,23 @@ export async function deleteProject(id) {
             : t(
                 "This project has {count} tasks, so it can't be deleted. Move them to another project or delete them first.",
                 { count: taskCount },
+              ),
+      };
+    }
+
+    // The same for time, so old reports stay right
+    const timeEntries = await getTimeEntriesCollection();
+    const timeCount = await timeEntries.countDocuments({ userId: user.id, projectId: _id });
+    if (timeCount > 0) {
+      return {
+        error:
+          timeCount === 1
+            ? t(
+                "This project has 1 time entry, so it can't be deleted. Change or delete it in the report first.",
+              )
+            : t(
+                "This project has {count} time entries, so it can't be deleted. Change or delete them in the report first.",
+                { count: timeCount },
               ),
       };
     }

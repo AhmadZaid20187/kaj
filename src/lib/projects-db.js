@@ -24,6 +24,13 @@ export async function getProjectsCollection() {
   return collection;
 }
 
+// For what is saved with a project: it must be this user's own. No project is fine too.
+export async function isOwnProject(userId, projectId) {
+  if (!projectId) return true;
+  const collection = await getProjectsCollection();
+  return Boolean(await collection.findOne({ _id: projectId, userId }));
+}
+
 // Adds the defaults a user doesn't have yet, so running it twice is safe.
 // Returns how many were added.
 export async function addDefaultProjects(userId, language = "en") {

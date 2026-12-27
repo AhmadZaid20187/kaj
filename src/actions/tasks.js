@@ -6,7 +6,7 @@ import { getDhakaToday } from "@/lib/dates";
 import { getDemoError, isDemoUser } from "@/lib/demo";
 import { getT } from "@/lib/language";
 import { getPlansCollection } from "@/lib/plans-db";
-import { getProjectsCollection } from "@/lib/projects-db";
+import { isOwnProject } from "@/lib/projects-db";
 import { refreshPages } from "@/lib/refresh-pages";
 import { requireUser } from "@/lib/session";
 import { TASK_NOTE_MAX, TASK_PRIORITIES, TASK_STATUSES } from "@/lib/tasks";
@@ -43,13 +43,6 @@ const getPlanError = (t) => ({
 });
 const getNotFoundError = (t) => ({ error: t("This task no longer exists.") });
 
-// The project must be this user's own. No project is fine too.
-async function isProjectAllowed(userId, projectId) {
-  if (!projectId) return true;
-  const projects = await getProjectsCollection();
-  return Boolean(await projects.findOne({ _id: projectId, userId }));
-}
-
 // The plan must be this user's own and count finished tasks. No plan is fine too.
 async function isPlanAllowed(userId, planId) {
   if (!planId) return true;
@@ -79,7 +72,7 @@ export async function createTask(input) {
   const projectId = parsed.data.projectId && new ObjectId(parsed.data.projectId);
   const planId = parsed.data.planId && new ObjectId(parsed.data.planId);
   try {
-    if (!(await isProjectAllowed(user.id, projectId))) return getProjectError(t);
+    if (!(await isOwnProject(user.id, projectId))) return getProjectError(t);
     if (!(await isPlanAllowed(user.id, planId))) return getPlanError(t);
     const collection = await getTasksCollection();
     await collection.insertOne({
@@ -114,7 +107,7 @@ export async function updateTask(input) {
   const projectId = parsed.data.projectId && new ObjectId(parsed.data.projectId);
   const planId = parsed.data.planId && new ObjectId(parsed.data.planId);
   try {
-    if (!(await isProjectAllowed(user.id, projectId))) return getProjectError(t);
+    if (!(await isOwnProject(user.id, projectId))) return getProjectError(t);
     if (!(await isPlanAllowed(user.id, planId))) return getPlanError(t);
     const collection = await getTasksCollection();
     // The [ ] lets the update read the old status. $literal keeps text that starts

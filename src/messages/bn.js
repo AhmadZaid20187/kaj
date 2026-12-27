@@ -346,6 +346,34 @@ const bn = {
     "এই প্রজেক্টটি মুছে যাবে। পরে আর ফেরত আনা যাবে না।",
   "Project deleted.": "প্রজেক্ট মুছে গেছে।",
 
+  // Time entries
+  Useful: "কাজে লেগেছে",
+  Rest: "বিশ্রাম",
+  Wasted: "নষ্ট হয়েছে",
+  "{hours} h": "{hours} ঘণ্টা",
+  "{minutes} min": "{minutes} মিনিট",
+  "This time entry is not valid.": "সময়ের এই হিসাবটি ঠিক নেই।",
+  "Enter what you did.": "কী করেছেন, তা লিখুন।",
+  "Use {max} characters or fewer for what you did.": "কী করেছেন, তা {max} অক্ষরের মধ্যে লিখুন।",
+  "Enter the time in whole hours and minutes.": "সময় পূর্ণ সংখ্যায় ঘণ্টা ও মিনিটে লিখুন।",
+  "Enter a time of at least 1 minute.": "কমপক্ষে ১ মিনিট সময় দিন।",
+  "Enter 24 hours or less.": "২৪ ঘণ্টা বা তার কম দিন।",
+  "Choose a type of time.": "কেমন সময়, তা বেছে নিন।",
+  "Only useful time can have a project.": "শুধু কাজে লাগা সময়ে প্রজেক্ট দেওয়া যায়।",
+  "Couldn't save the time. Please try again.": "সময় সেভ করা যায়নি। আবার চেষ্টা করুন।",
+  "This time entry no longer exists.": "সময়ের এই হিসাবটি আর নেই।",
+  "This day already has 24 hours.": "এই দিনে ২৪ ঘণ্টা পূর্ণ হয়ে গেছে।",
+  "A day has 24 hours. You can still add {time}.":
+    "এক দিনে ২৪ ঘণ্টা। আর {time} যোগ করতে পারবেন।",
+  "A day has 24 hours. This can be {time} at most.":
+    "এক দিনে ২৪ ঘণ্টা। এটি সর্বোচ্চ {time} হতে পারে।",
+  "Couldn't delete the time entry. Please try again.":
+    "সময়ের হিসাবটি মোছা যায়নি। আবার চেষ্টা করুন।",
+  "This project has 1 time entry, so it can't be deleted. Change or delete it in the report first.":
+    "এই প্রজেক্টে সময়ের ১টি হিসাব আছে, তাই মোছা যাবে না। আগে রিপোর্টে সেটি বদলান বা মুছুন।",
+  "This project has {count} time entries, so it can't be deleted. Change or delete them in the report first.":
+    "এই প্রজেক্টে সময়ের {count}টি হিসাব আছে, তাই মোছা যাবে না। আগে রিপোর্টে সেগুলো বদলান বা মুছুন।",
+
   // The icons and colors of projects
   study: "পড়াশোনা",
   work: "অফিস",
@@ -407,11 +435,11 @@ const bn = {
     "একই ইমেইলের Google অ্যাকাউন্ট যুক্ত করুন, তাহলে সেটি দিয়েও লগ ইন করতে পারবেন।",
   "Connect Google": "Google যুক্ত করুন",
   "Delete account": "অ্যাকাউন্ট মুছুন",
-  "Deletes your account, tasks, daily tasks, plans and projects for good.":
-    "আপনার অ্যাকাউন্ট, কাজ, প্রতিদিনের কাজ, পরিকল্পনা ও প্রজেক্ট চিরদিনের জন্য মুছে যাবে।",
+  "Deletes your account, tasks, daily tasks, plans, time entries and projects for good.":
+    "আপনার অ্যাকাউন্ট, কাজ, প্রতিদিনের কাজ, পরিকল্পনা, সময়ের হিসাব ও প্রজেক্ট চিরদিনের জন্য মুছে যাবে।",
   "Delete your account?": "আপনার অ্যাকাউন্ট মুছবেন?",
-  "This deletes the account {email} with all its tasks, daily tasks, plans, progress and projects. You can't undo this.":
-    "{email} অ্যাকাউন্টটি এর সব কাজ, প্রতিদিনের কাজ, পরিকল্পনা, অগ্রগতি ও প্রজেক্টসহ মুছে যাবে। পরে আর ফেরত আনা যাবে না।",
+  "This deletes the account {email} with all its tasks, daily tasks, plans, progress, time entries and projects. You can't undo this.":
+    "{email} অ্যাকাউন্টটি এর সব কাজ, প্রতিদিনের কাজ, পরিকল্পনা, অগ্রগতি, সময়ের হিসাব ও প্রজেক্টসহ মুছে যাবে। পরে আর ফেরত আনা যাবে না।",
   "Your password": "আপনার পাসওয়ার্ড",
   "Type your email to confirm": "নিশ্চিত করতে আপনার ইমেইল লিখুন",
   "Yes, delete my account and all my data": "হ্যাঁ, আমার অ্যাকাউন্ট ও সব তথ্য মুছুন",
@@ -528,6 +556,9 @@ const bn = {
   "Your progress entries:": "আপনার অগ্রগতি:",
   "the amount and date of each one you add to a plan.":
     "পরিকল্পনায় যা যা যোগ করেন, তার পরিমাণ ও তারিখ।",
+  "Your time entries:": "আপনার সময়ের হিসাব:",
+  "what you did, for how long, the type, project and day, and when you added it.":
+    "কী করেছেন, কতক্ষণ, কেমন সময়, প্রজেক্ট ও দিন, এবং কখন যোগ করেছেন।",
   "Your logins:": "আপনার লগ ইন:",
   "for each login, the time, your IP address and the type of browser and device.":
     "প্রতিবার লগ ইনের সময়, আপনার আইপি ঠিকানা, এবং ব্রাউজার ও ডিভাইসের ধরন।",
@@ -537,11 +568,11 @@ const bn = {
   "Tries:": "চেষ্টার সংখ্যা:",
   "a short count of requests from an IP address, for example when logging in. It stops people from guessing passwords.":
     "একটি আইপি ঠিকানা থেকে অল্প সময়ে কতবার চেষ্টা হয়েছে, যেমন লগ ইনের সময়। এতে কেউ আন্দাজে পাসওয়ার্ড বের করতে পারে না।",
-  "Please don't write passwords or card numbers in your tasks, plans or notes.":
-    "কাজ, পরিকল্পনা বা নোটে পাসওয়ার্ড বা কার্ডের নম্বর লিখবেন না।",
+  "Please don't write passwords or card numbers in your tasks, plans, time entries or notes.":
+    "কাজ, পরিকল্পনা, সময়ের হিসাব বা নোটে পাসওয়ার্ড বা কার্ডের নম্বর লিখবেন না।",
   "In your browser": "আপনার ব্রাউজারে",
-  "Kaj uses one cookie to keep you logged in. While you log in with Google, another one protects that login. It ends after a few minutes. If you choose BN or EN, the cookie kaj-language remembers your language for one year. You are logged out if you don't use Kaj for about 7 days. When you log in or out, or change your account, a small entry in your browser's storage tells your other open Kaj tabs. It holds no name, email, tasks or plans.":
-    "আপনাকে লগ ইন রাখতে কাজ অ্যাপ একটি কুকি ব্যবহার করে। Google দিয়ে লগ ইনের সময় আরেকটি কুকি সেই লগ ইন নিরাপদ রাখে, যা কয়েক মিনিট পরে শেষ হয়ে যায়। আপনি BN বা EN বেছে নিলে kaj-language নামের কুকি এক বছর আপনার ভাষা মনে রাখে। প্রায় ৭ দিন কাজ অ্যাপ ব্যবহার না করলে আপনি লগ আউট হয়ে যাবেন। লগ ইন বা লগ আউট করলে, অথবা অ্যাকাউন্টে কিছু বদলালে, ব্রাউজারে রাখা একটি ছোট তথ্য আপনার খোলা অন্য ট্যাবগুলোকে তা জানায়। এতে কোনো নাম, ইমেইল, কাজ বা পরিকল্পনা থাকে না।",
+  "Kaj uses one cookie to keep you logged in. While you log in with Google, another one protects that login. It ends after a few minutes. If you choose BN or EN, the cookie kaj-language remembers your language for one year. You are logged out if you don't use Kaj for about 7 days. When you log in or out, or change your account, a small entry in your browser's storage tells your other open Kaj tabs. It holds no name, email, tasks, plans or time entries.":
+    "আপনাকে লগ ইন রাখতে কাজ অ্যাপ একটি কুকি ব্যবহার করে। Google দিয়ে লগ ইনের সময় আরেকটি কুকি সেই লগ ইন নিরাপদ রাখে, যা কয়েক মিনিট পরে শেষ হয়ে যায়। আপনি BN বা EN বেছে নিলে kaj-language নামের কুকি এক বছর আপনার ভাষা মনে রাখে। প্রায় ৭ দিন কাজ অ্যাপ ব্যবহার না করলে আপনি লগ আউট হয়ে যাবেন। লগ ইন বা লগ আউট করলে, অথবা অ্যাকাউন্টে কিছু বদলালে, ব্রাউজারে রাখা একটি ছোট তথ্য আপনার খোলা অন্য ট্যাবগুলোকে তা জানায়। এতে কোনো নাম, ইমেইল, কাজ, পরিকল্পনা বা সময়ের হিসাব থাকে না।",
   "Services Kaj uses": "কাজ যেসব সেবা ব্যবহার করে",
   '{link} is the database. Everything listed under "What is saved" is kept there.':
     "{link} হলো ডেটাবেস। “যা সেভ হয়” অংশে যা লেখা আছে, সব সেখানে রাখা হয়।",
@@ -551,13 +582,13 @@ const bn = {
     "{link} শুধু তখনই ব্যবহার হয়, যখন আপনি এটি দিয়ে লগ ইন করেন। তখন Google জানতে পারে যে আপনি কাজ ব্যবহার করেন।",
   "Your data is not sent to any other company.": "আপনার তথ্য আর কোনো কোম্পানির কাছে পাঠানো হয় না।",
   "Who can see your data": "আপনার তথ্য কে দেখতে পারে",
-  "Other users can't see your data. The person who runs Kaj can open the database, and could see your name, email, tasks, daily tasks, projects, plans, progress entries and logins there.":
-    "অন্য ব্যবহারকারীরা আপনার তথ্য দেখতে পারেন না। যিনি কাজ অ্যাপ চালান, তিনি ডেটাবেস খুলতে পারেন এবং সেখানে আপনার নাম, ইমেইল, কাজ, প্রতিদিনের কাজ, প্রজেক্ট, পরিকল্পনা, অগ্রগতি ও লগ ইনের তথ্য দেখতে পারেন।",
+  "Other users can't see your data. The person who runs Kaj can open the database, and could see your name, email, tasks, daily tasks, projects, plans, progress entries, time entries and logins there.":
+    "অন্য ব্যবহারকারীরা আপনার তথ্য দেখতে পারেন না। যিনি কাজ অ্যাপ চালান, তিনি ডেটাবেস খুলতে পারেন এবং সেখানে আপনার নাম, ইমেইল, কাজ, প্রতিদিনের কাজ, প্রজেক্ট, পরিকল্পনা, অগ্রগতি, সময়ের হিসাব ও লগ ইনের তথ্য দেখতে পারেন।",
   "Changing and deleting your data": "আপনার তথ্য বদলানো ও মোছা",
-  "You can change or delete tasks, daily tasks, projects and plans at any time, and delete progress entries. Deleting a daily task also deletes the days you ticked it. You can change your name, and your password if you have one, in Settings.":
-    "কাজ, প্রতিদিনের কাজ, প্রজেক্ট ও পরিকল্পনা যেকোনো সময় বদলাতে বা মুছতে পারবেন, আর যোগ করা পরিমাণ মুছতে পারবেন। প্রতিদিনের কাজ মুছলে যে দিনগুলোতে টিক দিয়েছিলেন, তাও মুছে যায়। সেটিংস থেকে আপনার নাম, এবং পাসওয়ার্ড থাকলে সেটি বদলাতে পারবেন।",
-  "To delete everything, open Settings and choose Delete account. This removes your account, tasks, daily tasks, projects, plans, progress entries and login records from the database right away. It can't be undone. The count of tries has no name or email in it, and is removed separately. If you used Google, you can also remove Kaj in the settings of your Google account.":
-    "সবকিছু মুছতে সেটিংস খুলে “অ্যাকাউন্ট মুছুন” বেছে নিন। এতে আপনার অ্যাকাউন্ট, কাজ, প্রতিদিনের কাজ, প্রজেক্ট, পরিকল্পনা, অগ্রগতি ও লগ ইনের তথ্য সাথে সাথে ডেটাবেস থেকে মুছে যায়। পরে আর ফেরত আনা যায় না। চেষ্টার সংখ্যায় কোনো নাম বা ইমেইল থাকে না, সেটি আলাদাভাবে মোছা হয়। Google ব্যবহার করে থাকলে আপনার Google অ্যাকাউন্টের সেটিংস থেকেও কাজ অ্যাপ সরাতে পারবেন।",
+  "You can change or delete tasks, daily tasks, projects, plans and time entries at any time, and delete progress entries. Deleting a daily task also deletes the days you ticked it. You can change your name, and your password if you have one, in Settings.":
+    "কাজ, প্রতিদিনের কাজ, প্রজেক্ট, পরিকল্পনা ও সময়ের হিসাব যেকোনো সময় বদলাতে বা মুছতে পারবেন, আর যোগ করা পরিমাণ মুছতে পারবেন। প্রতিদিনের কাজ মুছলে যে দিনগুলোতে টিক দিয়েছিলেন, তাও মুছে যায়। সেটিংস থেকে আপনার নাম, এবং পাসওয়ার্ড থাকলে সেটি বদলাতে পারবেন।",
+  "To delete everything, open Settings and choose Delete account. This removes your account, tasks, daily tasks, projects, plans, progress entries, time entries and login records from the database right away. It can't be undone. The count of tries has no name or email in it, and is removed separately. If you used Google, you can also remove Kaj in the settings of your Google account.":
+    "সবকিছু মুছতে সেটিংস খুলে “অ্যাকাউন্ট মুছুন” বেছে নিন। এতে আপনার অ্যাকাউন্ট, কাজ, প্রতিদিনের কাজ, প্রজেক্ট, পরিকল্পনা, অগ্রগতি, সময়ের হিসাব ও লগ ইনের তথ্য সাথে সাথে ডেটাবেস থেকে মুছে যায়। পরে আর ফেরত আনা যায় না। চেষ্টার সংখ্যায় কোনো নাম বা ইমেইল থাকে না, সেটি আলাদাভাবে মোছা হয়। Google ব্যবহার করে থাকলে আপনার Google অ্যাকাউন্টের সেটিংস থেকেও কাজ অ্যাপ সরাতে পারবেন।",
   "Until you delete your account, your data is kept, including records of old logins that ended without logging out.":
     "অ্যাকাউন্ট না মোছা পর্যন্ত আপনার তথ্য রাখা হয়। লগ আউট না করে শেষ হওয়া পুরোনো লগ ইনের তথ্যও এর মধ্যে পড়ে।",
   Questions: "প্রশ্ন থাকলে",
