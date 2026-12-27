@@ -1,6 +1,6 @@
 // Daily task limits, times and days. No database code here, so both the browser and the
 // server can use it.
-import { isValidDate } from "@/lib/dates";
+import { isValidDate, readDay } from "@/lib/dates";
 import { toBanglaDigits } from "@/lib/i18n";
 
 export const DAILY_TITLE_MAX = 120;
@@ -10,7 +10,7 @@ export const DAILY_NOTE_MAX = 500;
 // the page address. A wrong or future day becomes today, and a wrong or future month
 // becomes the month of the day.
 export function readDailyAddress(params, today) {
-  const day = isValidDate(params.day) && params.day <= today ? params.day : today;
+  const day = readDay(params, today);
   const isMonth = typeof params.month === "string" && isValidDate(`${params.month}-01`);
   const month = isMonth && params.month <= today.slice(0, 7) ? params.month : day.slice(0, 7);
   return { day, month };

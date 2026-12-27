@@ -14,6 +14,11 @@ export function isValidDate(text) {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
 }
 
+// The day from the page address (?day=2026-12-20). A wrong or future day becomes today.
+export function readDay({ day }, today) {
+  return isValidDate(day) && day <= today ? day : today;
+}
+
 // Our own list: the names a browser knows can differ from the ones on the server
 const BANGLA_MONTHS = [
   "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
+import ArrowLink from "@/components/ui/ArrowLink";
 import { getDayStatus } from "@/lib/daily";
 import { addMonths, formatDate, formatMonth, getWeekday } from "@/lib/dates";
 import { formatNumber, markText } from "@/lib/i18n";
@@ -25,25 +26,6 @@ const STATUSES = [
 const getClassName = (status) => STATUSES.find(({ key }) => key === status)?.className;
 
 const getHref = (day, month) => `/dashboard/daily?day=${day}&month=${month}`;
-
-// The previous and next buttons. At the first and the last month it stays a link, to
-// the page itself, so the keyboard focus isn't lost.
-function MonthLink({ href, label, isDisabled, children }) {
-  return (
-    <Link
-      href={href}
-      scroll={false}
-      prefetch={false}
-      aria-label={label}
-      aria-disabled={isDisabled || undefined}
-      className={`flex size-10 items-center justify-center rounded-full ${
-        isDisabled ? "cursor-default text-muted opacity-40" : "hover:bg-default"
-      }`}
-    >
-      {children}
-    </Link>
-  );
-}
 
 // The number of the day and its sign
 function DayContent({ day, status, isToday, language }) {
@@ -81,23 +63,23 @@ export default async function DailyCalendar({ days, firstMonth, month, selectedD
   return (
     <section aria-labelledby="calendar-month" className="rounded-2xl bg-surface p-3">
       <div className="flex items-center justify-between">
-        <MonthLink
+        <ArrowLink
           href={getHref(selectedDay, hasPrevious ? previousMonth : month)}
           label={t("Previous month")}
           isDisabled={!hasPrevious}
         >
           <ChevronLeft aria-hidden="true" className="size-5" />
-        </MonthLink>
+        </ArrowLink>
         <h2 id="calendar-month" aria-live="polite" className="font-semibold">
           {formatMonth(month, language)}
         </h2>
-        <MonthLink
+        <ArrowLink
           href={getHref(selectedDay, hasNext ? nextMonth : month)}
           label={t("Next month")}
           isDisabled={!hasNext}
         >
           <ChevronRight aria-hidden="true" className="size-5" />
-        </MonthLink>
+        </ArrowLink>
       </div>
 
       {/* Hidden from screen readers: each day has its full date */}
