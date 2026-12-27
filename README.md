@@ -18,6 +18,8 @@ sample data.
   them in a checklist on its page. Each plan shows how much is done. Plans of a month or
   longer with an end date also show how much of the time has passed and if you are on track or behind,
   with a chart of the planned and the real progress.
+- **Report:** write what you spent time on, as useful, rest or wasted time, and see it for any day with
+  the tasks you finished and your daily tasks.
 - **Overview:** your daily tasks with the ones you missed in the last 7 days, what is due today and what
   is late, a chart of the tasks finished in the last 14 days, and all your plans with their
   progress.
@@ -109,8 +111,8 @@ Google**.
   and filters by that user. A user id sent by the browser is never used.
 - **Deleting an account safely.** The password is checked on the server. Users who only have Google type
   their email and must have logged in within the last 10 minutes. Then the user's tasks, daily tasks
-  and their ticks, progress entries, plans and projects are deleted in one database transaction: all
-  or nothing. See `src/lib/delete-user-data.js`.
+  and their ticks, progress entries, time entries, plans and projects are deleted in one database
+  transaction: all or nothing. See `src/lib/delete-user-data.js`.
 - **A demo nobody can break.** Every action refuses the demo user on the server. A demo visitor's browser
   can only ask Better Auth to log in (also with Google), sign up or log out. So one visitor can't change
   the password, log others out or see their IP addresses. See `src/lib/auth.js`.

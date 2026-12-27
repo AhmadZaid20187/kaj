@@ -26,6 +26,7 @@ Kaj is a personal task and plan tracker. Users will add tasks and group them in 
 - Plans with a checklist: the tasks of a plan are written in the new plan form (up to 50, saved with the plan in one transaction), and its page shows them as one list to tick, edit and add to. The Overview shows every plan under "Today and late". Each plan has a bar for what is done and a thin gray one for the time that has passed, with the days left.
 - Daily and lifetime plans: besides one month to one year, a plan can be for one day ("Daily") or have no end date ("Lifetime", saved with endDate null). Both say "In progress" and never "Behind", because there is no planned pace to compare with.
 - Demo: "Try demo" on the home and login pages opens one shared, read-only account with sample data that is new every day (`src/lib/demo-data.js`, `scripts/seed-demo.mjs`). Demo visitors see a bar with "Sign up", and can log in or sign up without logging out.
+- Report, step 1 (one day): users write what they spent time on, as useful, rest or wasted time, and see it with the tasks they finished and the daily tasks of that day. The day is in the page address. One day holds at most 24 hours, and a project that has time can't be deleted.
 
 ## Rules to keep
 
@@ -36,6 +37,8 @@ Kaj is a personal task and plan tracker. Users will add tasks and group them in 
 
 ## Next
 
+- Report, step 2: a month report from the same data (`timeEntries`), with sample time in the demo
+- Report, step 3: a year report from the same data, with sample time in the demo
 - Demo on the live site: set DEMO_EMAIL and DEMO_PASSWORD on Vercel, with the same values as in .env.local
 - Go live: set BETTER_AUTH_URL, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on Vercel, and add the live redirect URI in the Google Cloud console
 - Daily tasks, later parts: pausing
